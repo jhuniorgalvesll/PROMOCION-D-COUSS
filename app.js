@@ -243,11 +243,11 @@
     { html: "<b>" + esc(String(C.anio || "2026")) + "</b>", cap: "Una etapa inolvidable" },
     { html: '<svg viewBox="0 0 24 24" style="width:70px;height:70px"><use href="#i-chispa"/></svg>', cap: "¡Lo logramos!" },
   ];
-  var slides = fotos ? fotos.map(function (src, i) { return { img: src, cap: "" }; }) : adornos;
+  var slides = fotos ? [adornos[0]].concat(fotos.map(function (f) { return typeof f === "string" ? { img: f, cap: "" } : { img: f.src, cap: f.texto || "" }; })) : adornos;
   $("pista").innerHTML = slides.map(function (s, i) {
     var r = (i % 2 ? 3 : -3) + "deg";
     return '<figure class="foto" style="--r:' + r + '" data-i="' + i + '">' +
-      (s.img ? '<img src="' + esc(encodeURI(s.img)) + '" alt="Foto de la promoción ' + (i + 1) + '" loading="lazy">' : '<div class="adorno">' + s.html + "</div>") +
+      (s.img ? '<img class="real" src="' + esc(encodeURI(s.img)) + '" alt="Foto de la promoción ' + i + '" loading="lazy">' : '<div class="adorno">' + s.html + "</div>") +
       "<figcaption>" + esc(s.cap) + "</figcaption></figure>";
   }).join("");
   $("puntos").innerHTML = slides.map(function () { return "<span></span>"; }).join("");

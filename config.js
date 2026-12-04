@@ -51,6 +51,11 @@ window.INVITACION = {
   // Logo (versión dorada para fondo oscuro)
   logo: "assets/logo-oro.png",
 
-  // Fotos: súbelas a assets/ y escribe sus nombres (deja [] para usar adornos)
-  fotos: [], // ej: ["assets/foto1.jpg", "assets/foto2.jpg"]
+  // Fotos de la galería (súbelas a assets/). "texto" es la frase debajo de la foto
+  fotos: [
+    { src: "assets/foto2.jpg", texto: "¡Somos D'COUSS!" },
+    { src: "assets/foto1.jpg", texto: "Diferentes caminos…" },
+    { src: "assets/foto3.jpg", texto: "…un solo sueño" },
+    { src: "assets/foto4.jpg", texto: "Familia D'COUSS 2026" },
+  ],
 };

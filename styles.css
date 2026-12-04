@@ -387,3 +387,10 @@ body.listo .logo-hero{animation:logoEntra 1.4s var(--rebote) .35s forwards}
 .cita.visible .cita-txt span{opacity:1;transform:none;filter:none}
 .cita-firma{margin-top:16px;font-family:"Dancing Script",cursive;font-weight:700;font-size:1.4rem;color:var(--oro)}
 .logo-final{width:min(60vw,230px);height:auto;display:block;margin:6px auto 0;opacity:.9}
+
+/* Fotos reales en la galería: se ven completas, sin recortar a nadie */
+.pista{align-items:center}
+.foto img.real{aspect-ratio:auto;height:auto;max-height:62vh;object-fit:contain;background:#0f1738}
+.foto:has(img.real){flex-basis:84%}
+@media (min-width:700px){.foto:has(img.real){flex-basis:62%}}
+.visor .foto img.real{max-height:72vh}
