@@ -21,7 +21,6 @@
     }).join("");
   }
   enLetras(document.querySelector(".etiqueta"), "ch");
-  enLetras($("nombre"), "l");
 
   /* ---------------- Lienzos ---------------- */
   var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0;
@@ -207,12 +206,11 @@
     }, 2600);
   }
 
-  // Tocar el nombre: ola + fuegos
-  $("nombre").addEventListener("click", function () {
-    this.querySelectorAll(".l").forEach(function (l, i) {
-      setTimeout(function () { l.classList.remove("ola"); void l.offsetWidth; l.classList.add("ola"); }, i * 70);
-    });
-    fuegos(2);
+  // Tocar el logo: rugido (sacudida) + fuegos
+  $("logoHero").addEventListener("click", function () {
+    var el = this; el.classList.remove("rugido"); void el.offsetWidth; el.classList.add("rugido");
+    try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch (e) {}
+    fuegos(3); confeti(W / 2, H * .45, 70, 6.3, 8);
   });
 
   /* ---------------- Globos ---------------- */
@@ -240,7 +238,7 @@
   /* ---------------- Galería ---------------- */
   var fotos = (C.fotos && C.fotos.length) ? C.fotos : null;
   var adornos = [
-    { html: "<b>DC</b>", cap: "Promoción D'COUSS" },
+    { html: '<img class="logo-slide" src="' + esc(C.logo || "assets/logo-oro.png") + '" alt="Logo D\'COUSS">', cap: "Promoción D'COUSS" },
     { html: '<svg viewBox="0 0 64 44"><use href="#i-birrete"/></svg>', cap: "Clase " + (C.anio || "2026") },
     { html: "<b>" + esc(String(C.anio || "2026")) + "</b>", cap: "Una etapa inolvidable" },
     { html: '<svg viewBox="0 0 24 24" style="width:70px;height:70px"><use href="#i-chispa"/></svg>', cap: "¡Lo logramos!" },
@@ -285,17 +283,32 @@
     return '<li class="hito" style="transition-delay:' + (i * .08) + 's"><time>' + esc(p.hora) + "</time><h3>" + esc(p.titulo) + "</h3><p>" + esc(p.detalle) + "</p></li>";
   }).join("");
 
+  if (!(C.programa && C.programa.length)) $("seccionPrograma").hidden = true;
+  if (!C.vestimenta) $("vestimenta").hidden = true;
+
+  /* ---------------- Padrinos y agradecimiento ---------------- */
+  $("listaPadrinos").innerHTML = (C.padrinos || []).map(function (p, i) {
+    return '<div class="padrino" data-anim="up" style="transition-delay:' + i * .15 + 's"><span class="p-ini">' +
+      esc(p.nombre.split(" ").slice(0, 2).map(function (w) { return w[0]; }).join("")) + '</span><small>' + esc(p.rol) + "</small><p>" + esc(p.nombre) + "</p></div>";
+  }).join("");
+  if (!(C.padrinos && C.padrinos.length)) $("padrinos").hidden = true;
+  $("citaTxt").innerHTML = String(C.agradecimiento || "").split(" ").map(function (w, i) {
+    return '<span style="transition-delay:' + (i * .06).toFixed(2) + 's">' + esc(w) + "</span>";
+  }).join(" ");
+  if (!C.agradecimiento) $("gracias").hidden = true;
+  if (C.fechaLimite) $("limite").textContent = "Confirma antes del " + C.fechaLimite + ".";
+
   /* ---------------- Calendario ---------------- */
   var ini = new Date(C.fechaISO), fin = new Date(ini.getTime() + (C.duracionHoras || 4) * 3600000);
   var fmt = function (d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
-  var titulo = "Graduación " + (C.promocion || "");
+  var titulo = (C.evento || "Graduación") + " " + (C.promocion || "");
   var lugarTxt = [C.lugar, C.direccion].filter(Boolean).join(", ");
   $("gcal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(titulo) +
     "&dates=" + fmt(ini) + "/" + fmt(fin) + "&location=" + encodeURIComponent(lugarTxt) + "&details=" + encodeURIComponent("¡Te esperamos! " + location.href);
   $("ics").onclick = function () {
     var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DCOUSS//Invitacion//ES", "BEGIN:VEVENT", "UID:" + fmt(ini) + "@dcouss",
       "DTSTAMP:" + fmt(new Date()), "DTSTART:" + fmt(ini), "DTEND:" + fmt(fin), "SUMMARY:" + titulo, "LOCATION:" + lugarTxt,
-      "DESCRIPTION:¡Te esperamos!", "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Mañana es la graduación", "END:VALARM",
+      "DESCRIPTION:¡Te esperamos!", "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Mañana es la " + (C.evento || "graduación"), "END:VALARM",
       "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
@@ -316,14 +329,14 @@
 
   /* ---------------- Compartir ---------------- */
   $("bCompartir").onclick = function () {
-    var datos = { title: titulo, text: "🎓 ¡Estás invitado a la graduación de la " + (C.promocion || "promoción") + "!", url: location.href };
+    var datos = { title: titulo, text: "🎓 ¡Estás invitado a la " + (C.evento || "graduación") + " de la " + (C.promocion || "promoción") + "! " + (C.frase ? "“" + C.frase + "”" : ""), url: location.href };
     if (navigator.share) { navigator.share(datos).catch(function () {}); return; }
     window.open("https://wa.me/?text=" + encodeURIComponent(datos.text + " " + datos.url), "_blank");
   };
 
   /* ---------------- Formulario ---------------- */
   var acomp = 0;
-  function setAcomp(v) { acomp = Math.max(0, Math.min(6, v)); var o = $("acomp"); o.textContent = acomp; o.classList.remove("pop"); void o.offsetWidth; o.classList.add("pop"); }
+  function setAcomp(v) { acomp = Math.max(0, Math.min(C.maxAcompanantes || 10, v)); var o = $("acomp"); o.textContent = acomp; o.classList.remove("pop"); void o.offsetWidth; o.classList.add("pop"); }
   $("mas").onclick = function () { setAcomp(acomp + 1); };
   $("menos").onclick = function () { setAcomp(acomp - 1); };
   $("rsvp").onsubmit = function (e) {
@@ -355,9 +368,9 @@
         if (en.target.closest("#ubicacion")) cargarMapa();
       });
     }, { threshold: .15, rootMargin: "0px 0px -40px 0px" });
-    document.querySelectorAll("[data-anim], .hito").forEach(function (el) { io.observe(el); });
+    document.querySelectorAll("[data-anim], .hito, .cita").forEach(function (el) { io.observe(el); });
   }
-  var lt = $("programa"), rayos = document.querySelector(".rayos"), sello = document.querySelector(".sello-giro"), pend = false;
+  var lt = $("programa"), rayos = document.querySelector(".rayos"), sello = $("logoHero"), pend = false;
   window.addEventListener("scroll", function () {
     if (pend) return; pend = true;
     requestAnimationFrame(function () {

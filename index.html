@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Promoción D'COUSS · Invitación de Graduación</title>
-<meta name="description" content="¡Estás invitado a la graduación de la Promoción D'COUSS!">
-<meta property="og:title" content="Promoción D'COUSS · Invitación de Graduación">
-<meta property="og:description" content="¡Estás invitado a nuestra graduación! Toca para abrir tu invitación.">
+<title>Promoción D'COUSS 2026 · Invitación</title>
+<meta name="description" content="¡Estás invitado a la Fiesta de Promoción D'COUSS 2026!">
+<meta property="og:title" content="Fiesta de Promoción D'COUSS 2026">
+<link rel="icon" href="assets/logo-oro.png">
+<meta property="og:image" content="https://jhuniorgalvesll.github.io/PROMOCION-D-COUSS/assets/og.jpg">
+<meta property="og:description" content="Diferentes caminos, un solo sueño. ¡Toca para abrir tu invitación!">
 <meta name="theme-color" content="#070b1f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dancing+Script:wght@600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796397400">
-<script src="config.js?v=1796397400"></script>
+<link rel="stylesheet" href="styles.css?v=1796397993">
+<script src="config.js?v=1796397993"></script>
 </head>
 <body class="locked">
 
@@ -59,6 +61,7 @@
 
   <div class="paso paso-cuenta" aria-hidden="true"><span id="num"></span></div>
   <div class="paso paso-feliz" aria-hidden="true">
+    <img class="feliz-logo" src="assets/logo-oro.png" alt="">
     <p class="feliz-1">¡Felicidades!</p>
     <p class="feliz-2">Promoción D'COUSS</p>
   </div>
@@ -75,28 +78,25 @@
     <div class="rayos" aria-hidden="true"></div>
     <div class="globos" id="globos" aria-hidden="true"></div>
 
-    <div class="sello-giro" aria-hidden="true">
-      <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
-        <text textLength="486" lengthAdjust="spacing"><textPath href="#circ" textLength="486" lengthAdjust="spacing">CLASE 2026 ✦ PROMOCIÓN D'COUSS ✦ GRADUACIÓN ✦ </textPath></text></svg>
-      <svg class="sello-cap"><use href="#i-birrete"/></svg>
-    </div>
+    <p class="pre a" style="--d:0">Estás invitado a nuestra</p>
+    <h1 class="a" style="--d:1"><span class="h1-pre" data-f="evento"></span><span class="sr">Promoción D'COUSS</span></h1>
 
-    <p class="pre a" style="--d:0">Estás invitado a la graduación de la</p>
-    <h1>
-      <span class="h1-pre a" style="--d:1">Promoción</span>
-      <span class="nombre" id="nombre">D'COUSS</span>
-    </h1>
-    <p class="colegio a" style="--d:6"><span data-f="colegio"></span> · <span data-f="anio"></span></p>
-    <p class="frase a" style="--d:7" data-f="frase"></p>
+    <button class="logo-hero" id="logoHero" aria-label="Logo de la Promoción D'COUSS: tócalo para celebrar">
+      <span class="logo-aro"></span>
+      <img src="assets/logo-oro.png" alt="Logo Promoción D'COUSS 2026" width="720" height="750">
+    </button>
 
-    <div class="cuenta a" style="--d:8" id="cuenta">
+    <p class="colegio a" style="--d:3"><span data-f="colegio"></span></p>
+    <p class="frase a" style="--d:4">“<span data-f="frase"></span>”</p>
+
+    <div class="cuenta a" style="--d:5" id="cuenta">
       <div class="u"><div class="card"><b id="d">0</b></div><small>días</small></div>
       <div class="u"><div class="card"><b id="h">00</b></div><small>horas</small></div>
       <div class="u"><div class="card"><b id="m">00</b></div><small>min</small></div>
       <div class="u"><div class="card"><b id="s">00</b></div><small>seg</small></div>
     </div>
 
-    <a href="#detalles" class="bajar a" style="--d:9">Ver detalles<span></span></a>
+    <a href="#detalles" class="bajar a" style="--d:6">Ver detalles<span></span></a>
   </section>
 
   <!-- GALERÍA -->
@@ -117,6 +117,7 @@
       <div class="player-info">
         <small>Sonando ahora</small>
         <p class="cancion" data-f="tituloCancion"></p>
+        <p class="artista" data-f="artistaCancion"></p>
         <div class="onda" id="onda" aria-hidden="true"></div>
       </div>
       <button class="play" id="play" aria-label="Reproducir música"><svg><use href="#i-play"/></svg></button>
@@ -138,6 +139,9 @@
       </div>
     </div>
 
+  </section>
+
+  <section class="sec" id="seccionPrograma">
     <h2 class="titulo" data-anim="up"><small>Así será la noche</small>Programa</h2>
     <ol class="linea-tiempo" id="programa"></ol>
   </section>
@@ -155,6 +159,21 @@
     </div>
   </section>
 
+  <!-- PADRINOS -->
+  <section class="sec" id="padrinos">
+    <h2 class="titulo" data-anim="up"><small>Nos acompañan</small>Padrino &amp; Tutor</h2>
+    <div class="padrinos" id="listaPadrinos"></div>
+  </section>
+
+  <!-- AGRADECIMIENTO -->
+  <section class="sec" id="gracias">
+    <div class="cita" data-anim="zoom">
+      <span class="comillas" aria-hidden="true">“</span>
+      <p class="cita-txt" id="citaTxt"></p>
+      <p class="cita-firma">— Promoción D'COUSS 2026</p>
+    </div>
+  </section>
+
   <!-- VESTIMENTA -->
   <section class="sec" id="vestimenta">
     <h2 class="titulo" data-anim="up"><small>Código de vestimenta</small>Dress Code</h2>
@@ -168,7 +187,7 @@
   <!-- CONFIRMACIÓN -->
   <section class="sec" id="confirmar">
     <h2 class="titulo" data-anim="up"><small>¿Nos acompañas?</small>Confirma tu asistencia</h2>
-    <p class="intro-rsvp" data-anim="up">Tu presencia hará esta noche aún más especial.<br>Confirma antes del <b data-f="fechaLimite"></b>.</p>
+    <p class="intro-rsvp" data-anim="up">Tu presencia hará esta noche aún más especial.<br><span id="limite">Confírmanos lo antes posible.</span></p>
     <form id="rsvp" class="rsvp" data-anim="up">
       <label>Nombre y apellido
         <input name="nombre" required autocomplete="name" placeholder="Escribe tu nombre">
@@ -197,6 +216,7 @@
   <!-- FINAL -->
   <section class="sec final">
     <p class="te-esperamos" data-anim="zoom">¡Te esperamos!</p>
+    <img class="logo-final" data-anim="zoom" src="assets/logo-plata.png" alt="" width="720" height="750">
     <p class="firma" data-anim="up">Promoción D'COUSS · <span data-f="anio"></span></p>
     <button class="btn fuegos" id="fuegos" data-anim="up"><svg><use href="#i-chispa"/></svg>¡Lanzar fuegos artificiales!</button>
     <a href="#inicio" class="volver">Volver al inicio ↑</a>
@@ -216,6 +236,6 @@
 <div class="visor" id="visor" hidden><button aria-label="Cerrar" id="cerrarVisor">✕</button><div id="visorCont"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="app.js?v=1796397400"></script>
+<script src="app.js?v=1796397993"></script>
 </body>
 </html>
