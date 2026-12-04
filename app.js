@@ -31,6 +31,27 @@
   }
   enLetras(document.querySelector(".etiqueta"), "ch");
 
+  /* ---------------- Mensajes de WhatsApp ---------------- */
+  var LINEA = "━━━━━━━━━━━━━━━";
+  var base0 = location.origin + location.pathname;
+  // api.whatsapp.com conserva bien los emojis (wa.me los daña en WhatsApp Web)
+  function waLink(tel, texto) {
+    return "https://api.whatsapp.com/send?" + (tel ? "phone=" + tel + "&" : "") + "text=" + encodeURIComponent(texto);
+  }
+  function textoInvitacion(nombre, enlace) {
+    var L = ["🎓✨ *¡ESTÁS INVITADO!* ✨🎓", ""];
+    if (nombre) L.push("Hola *" + nombre + "* 👋", "");
+    L.push("La *" + (C.promocion || "Promoción") + " " + (C.anio || "") + "* del " + (C.colegio || "colegio") +
+      " tiene el honor de invitarte a nuestra *" + (C.evento || "Fiesta de Promoción") + "* 🎉", "");
+    L.push(LINEA, "📅 *Fecha:* " + (C.fechaTexto || ""), "🕖 *Hora:* " + (C.horaTexto || ""), "📍 *Lugar:* " + (C.lugar || ""));
+    if (C.direccion) L.push("🗺 " + C.direccion);
+    L.push(LINEA, "");
+    if (C.frase) L.push("_“" + C.frase + "”_", "");
+    if (enlace) L.push("👉 *Abre tu invitación y confirma tu asistencia aquí:*", enlace, "");
+    L.push("¡Te esperamos! 🐆💛");
+    return L.join("\n");
+  }
+
   /* ---------------- Lienzos ---------------- */
   var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0;
   var cP = $("polvo"), xP = cP.getContext("2d"), cF = $("fx"), xF = cF.getContext("2d");
@@ -351,9 +372,9 @@
 
   /* ---------------- Compartir ---------------- */
   $("bCompartir").onclick = function () {
-    var datos = { title: titulo, text: "🎓 ¡Estás invitado a la " + (C.evento || "graduación") + " de la " + (C.promocion || "promoción") + "! " + (C.frase ? "“" + C.frase + "”" : ""), url: location.href };
+    var datos = { title: titulo, text: textoInvitacion("", ""), url: base0 };
     if (navigator.share) { navigator.share(datos).catch(function () {}); return; }
-    window.open("https://wa.me/?text=" + encodeURIComponent(datos.text + " " + datos.url), "_blank");
+    window.open(waLink("", textoInvitacion("", base0)), "_blank");
   };
 
   /* ---------------- Formulario ---------------- */
@@ -364,10 +385,26 @@
   $("rsvp").onsubmit = function (e) {
     e.preventDefault();
     var f = new FormData(this);
-    var msg = "🎓 *Confirmación – " + (C.promocion || "Promoción") + "*\n" +
-      "Nombre: " + f.get("nombre") + "\nRespuesta: " + f.get("asiste") + "\nAcompañantes: " + acomp +
-      (f.get("cancion") ? "\nCanción: " + f.get("cancion") : "") + (f.get("mensaje") ? "\nMensaje: " + f.get("mensaje") : "");
-    var url = "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent(msg);
+    var vaSi = String(f.get("asiste")).indexOf("Sí") >= 0;
+    var nombre = String(f.get("nombre") || "").trim(), cancion = String(f.get("cancion") || "").trim(), mensaje = String(f.get("mensaje") || "").trim();
+    var L = [
+      "🎓 *CONFIRMACIÓN DE ASISTENCIA* 🎓",
+      "*" + (C.evento || "Fiesta de Promoción") + " " + String(C.promocion || "").replace(/^Promoción\s*/i, "") + " " + (C.anio || "") + "*",
+      LINEA,
+      "👤 *Invitado:* " + nombre,
+      vaSi ? "✅ *Asistencia:* ¡Sí, ahí estaré!" : "❌ *Asistencia:* No podré asistir"
+    ];
+    if (para) L.push("💌 *Invitación para:* " + para);
+    if (vaSi) {
+      L.push("👥 *Acompañantes:* " + acomp);
+      L.push("🎉 *Total de personas:* " + (acomp + 1));
+    }
+    if (cancion) L.push("🎵 *Canción sugerida:* " + cancion);
+    if (mensaje) L.push("💬 *Mensaje para la promo:*", "_" + mensaje.replace(/[_*]/g, "") + "_");
+    L.push(LINEA);
+    if (vaSi) L.push("📅 " + (C.fechaTexto || "") + " · " + (C.horaTexto || ""), "📍 " + (C.lugar || ""));
+    L.push("", "_Enviado desde la invitación digital D'COUSS_ 🐆");
+    var url = waLink(C.whatsapp, L.join("\n"));
     var w = window.open(url, "_blank"); if (!w) location.href = url;
     $("ok").hidden = false;
     var r = this.getBoundingClientRect();
@@ -503,8 +540,7 @@
   };
   $("crearWa").onclick = function () {
     var u = enlaceCrear(), n = $("crearNombre").value.trim(); if (!u) return aviso("Escribe primero el nombre del invitado");
-    var txt = "🎓 " + n + ", ¡estás invitado(a) a la Fiesta de Promoción D'COUSS 2026! Abre tu invitación aquí: " + u;
-    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+    window.open(waLink("", textoInvitacion(n, u)), "_blank");
   };
 
   // API para extras.js
