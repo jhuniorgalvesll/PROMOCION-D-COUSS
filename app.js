@@ -1,210 +1,381 @@
 (function () {
+  "use strict";
   var C = window.INVITACION || {};
   var $ = function (id) { return document.getElementById(id); };
   var quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var espera = function (ms) { return new Promise(function (r) { setTimeout(r, quieto ? Math.min(ms, 60) : ms); }); };
 
-  // ---------- Textos desde config.js ----------
+  /* ---------------- Textos desde config.js ---------------- */
   document.querySelectorAll("[data-f]").forEach(function (el) {
     var v = C[el.getAttribute("data-f")];
     if (v) el.textContent = v;
   });
   $("btnMapa").href = C.mapa || "#";
 
-  // Divide un texto en letras animables
-  function letras(el, clase) {
+  function enLetras(el, clase) {
     var i = 0;
-    var html = el.innerHTML.split(/(<br>)/).map(function (parte) {
-      if (parte === "<br>") return parte;
-      return parte.split("").map(function (c) {
-        if (c === " ") { i++; return " "; }
-        return '<span class="' + clase + '" style="--i:' + (i++) + '">' + c + "</span>";
-      }).join("");
+    el.innerHTML = el.textContent.split("").map(function (c) {
+      if (c === " ") return " ";
+      return '<span class="' + clase + '" style="--i:' + (i++) + '">' + esc(c) + "</span>";
     }).join("");
-    el.innerHTML = html;
   }
-  letras($("intro"), "ch");
-  letras($("nombre"), "l");
+  enLetras(document.querySelector(".etiqueta"), "ch");
+  enLetras($("nombre"), "l");
 
-  // ---------- Fotos (o adornos) ----------
-  var fotos = (C.fotos && C.fotos.length) ? C.fotos.slice(0, 2) : [null, null];
-  $("polaroids").innerHTML = fotos.map(function (src, i) {
-    return '<figure class="polaroid" style="--i:' + i + '">' + (src
-      ? '<img src="' + encodeURI(src) + '" alt="Foto de la promoción" loading="lazy">'
-      : '<div class="adorno">' + (i ? String(C.anio || "2026").slice(-2) : "DC") + "</div>") + "</figure>";
-  }).join("");
-
-  // ---------- Onda del reproductor ----------
-  var onda = "";
-  for (var k = 0; k < 28; k++) onda += '<span style="animation-delay:' + ((k * 0.13) % 0.9).toFixed(2) + 's;height:' + (20 + (k * 37) % 55) + '%"></span>';
-  $("onda").innerHTML = onda;
-
-  // ---------- Música ----------
-  var audio = $("audio"), player = document.querySelector(".player"), playIco = $("play").firstChild;
-  audio.src = C.musica || "";
-  function play() {
-    var p = audio.play();
-    if (p && p.then) p.then(function () { player.classList.add("playing"); playIco.textContent = "❚❚"; }).catch(function () {});
-  }
-  function pause() { audio.pause(); player.classList.remove("playing"); playIco.textContent = "▶"; }
-  $("play").onclick = function () { audio.paused ? play() : pause(); };
-  $("atras").onclick = function () { audio.currentTime = 0; };
-  $("silencio").onclick = function () { audio.muted = !audio.muted; this.textContent = audio.muted ? "🔇" : "🔊"; };
-
-  // ---------- Partículas de brillo (fondo) ----------
-  var cv = $("polvo"), cx = cv.getContext("2d"), W, H, dpr = Math.min(window.devicePixelRatio || 1, 2), motas = [];
+  /* ---------------- Lienzos ---------------- */
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0;
+  var cP = $("polvo"), xP = cP.getContext("2d"), cF = $("fx"), xF = cF.getContext("2d");
   function medir() {
     W = window.innerWidth; H = window.innerHeight;
-    [cv, $("confeti")].forEach(function (c) { c.width = W * dpr; c.height = H * dpr; c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0); });
+    [cP, cF].forEach(function (c) { c.width = W * dpr; c.height = H * dpr; c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0); });
   }
   medir(); window.addEventListener("resize", medir);
-  function nuevaMota(y) {
-    return { x: Math.random() * W, y: y == null ? Math.random() * H : y, r: Math.random() * 1.8 + .4,
-      v: Math.random() * .35 + .1, f: Math.random() * Math.PI * 2, oro: Math.random() < .25 };
-  }
-  for (var m = 0; m < (W < 600 ? 55 : 90); m++) motas.push(nuevaMota());
-  var chispas = [];
+
+  // Polvo dorado y plateado que sube
+  var motas = [];
+  function mota(y) { return { x: Math.random() * W, y: y == null ? Math.random() * H : y, r: Math.random() * 1.8 + .4, v: Math.random() * .4 + .12, f: Math.random() * 7, oro: Math.random() < .35 }; }
+  for (var i = 0; i < (W < 600 ? 60 : 100); i++) motas.push(mota());
   function dibujarPolvo(t) {
-    cx.clearRect(0, 0, W, H);
+    xP.clearRect(0, 0, W, H);
     motas.forEach(function (p) {
-      p.y -= p.v; p.x += Math.sin(t / 1500 + p.f) * .25;
-      if (p.y < -10) Object.assign(p, nuevaMota(H + 10));
-      var a = .35 + .65 * Math.abs(Math.sin(t / 900 + p.f));
-      cx.fillStyle = p.oro ? "rgba(243,227,166," + a + ")" : "rgba(232,236,246," + a + ")";
-      cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
-      if (p.r > 1.9) { cx.globalAlpha = a * .5; cx.fillRect(p.x - p.r * 3, p.y - .3, p.r * 6, .6); cx.fillRect(p.x - .3, p.y - p.r * 3, .6, p.r * 6); cx.globalAlpha = 1; }
+      p.y -= p.v; p.x += Math.sin(t / 1400 + p.f) * .3;
+      if (p.y < -10) Object.assign(p, mota(H + 10));
+      var a = .3 + .7 * Math.abs(Math.sin(t / 800 + p.f));
+      xP.fillStyle = p.oro ? "rgba(255,230,160," + a + ")" : "rgba(232,236,246," + a + ")";
+      xP.beginPath(); xP.arc(p.x, p.y, p.r, 0, 7); xP.fill();
     });
-    // chispas al tocar la pantalla
-    for (var i = chispas.length - 1; i >= 0; i--) {
-      var s = chispas[i]; s.x += s.vx; s.y += s.vy; s.vy += .04; s.vida -= .02;
-      if (s.vida <= 0) { chispas.splice(i, 1); continue; }
-      cx.fillStyle = "rgba(" + s.c + "," + s.vida + ")";
-      estrella(cx, s.x, s.y, s.r * s.vida + .5);
+  }
+
+  // Efectos: fuegos artificiales, confeti, birretes y chispas
+  var piezas = [];
+  var COL = ["#fff3c4", "#e6c260", "#ffffff", "#b9c2d8", "#8fb3ff", "#ffd27a"];
+  var CONF = ["#e6c260", "#fff3c4", "#ffffff", "#b9c2d8", "#2a3a85", "#b8862b", "#8fb3ff"];
+
+  function cohete(x, yFin) {
+    piezas.push({ t: "cohete", x: x, y: H + 10, vx: (Math.random() - .5) * 1.5, vy: -(Math.sqrt(2 * .18 * (H - yFin)) || 10), yFin: yFin, col: COL[Math.random() * COL.length | 0] });
+  }
+  function explotar(x, y, col) {
+    var n = W < 600 ? 60 : 90, anillo = Math.random() < .3;
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * Math.PI * 2, v = anillo ? 4.2 : Math.random() * 4.5 + 1;
+      piezas.push({ t: "chispa", x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, dec: Math.random() * .012 + .012, col: Math.random() < .25 ? "#ffffff" : col, r: Math.random() * 1.6 + 1.2 });
     }
+    piezas.push({ t: "luz", x: x, y: y, vida: 1, col: col });
+  }
+  function fuegos(n) {
+    if (quieto) return;
+    for (var i = 0; i < n; i++) (function (k) {
+      setTimeout(function () { cohete(W * (.15 + Math.random() * .7), H * (.12 + Math.random() * .3)); }, k * 280);
+    })(i);
+  }
+  function confeti(x, y, n, abanico, fuerza) {
+    if (quieto) return;
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (Math.random() - .5) * abanico, v = Math.random() * fuerza + fuerza * .5;
+      piezas.push({ t: "conf", x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: Math.random() * 8 + 5, h: Math.random() * 5 + 3,
+        rot: Math.random() * 6, vr: (Math.random() - .5) * .35, col: CONF[i % CONF.length], circ: i % 4 === 0 });
+    }
+  }
+  function lanzarBirretes(n) {
+    if (quieto) return;
+    for (var i = 0; i < n; i++) {
+      piezas.push({ t: "birrete", x: W * (.1 + Math.random() * .8), y: H + 30, vx: (Math.random() - .5) * 3, vy: -(Math.random() * 6 + 13),
+        rot: Math.random() * 2 - 1, vr: (Math.random() - .5) * .25, s: Math.random() * 10 + 22 });
+    }
+  }
+  function dibBirrete(c, s) {
+    c.fillStyle = "#121a44"; c.strokeStyle = "#e6c260"; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(0, -s * .45); c.lineTo(s, 0); c.lineTo(0, s * .45); c.lineTo(-s, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillRect(-s * .45, s * .05, s * .9, s * .5);
+    c.strokeStyle = "#e6c260"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(s * .7, s * .25); c.lineTo(s * .7, s * .8); c.stroke();
+    c.fillStyle = "#e6c260"; c.beginPath(); c.arc(s * .7, s * .85, 3, 0, 7); c.fill();
   }
   function estrella(c, x, y, r) {
     c.beginPath(); c.moveTo(x, y - r * 2); c.quadraticCurveTo(x, y, x + r * 2, y); c.quadraticCurveTo(x, y, x, y + r * 2);
     c.quadraticCurveTo(x, y, x - r * 2, y); c.quadraticCurveTo(x, y, x, y - r * 2); c.fill();
   }
+  function dibujarFx() {
+    xF.clearRect(0, 0, W, H);
+    for (var i = piezas.length - 1; i >= 0; i--) {
+      var p = piezas[i];
+      if (p.t === "cohete") {
+        p.x += p.vx; p.y += p.vy; p.vy += .18;
+        xF.fillStyle = "rgba(255,240,200,.9)"; xF.beginPath(); xF.arc(p.x, p.y, 2.2, 0, 7); xF.fill();
+        piezas.push({ t: "chispa", x: p.x, y: p.y + 4, vx: (Math.random() - .5) * .6, vy: 1, vida: .6, dec: .03, col: "#ffd27a", r: 1.2 });
+        if (p.vy >= -.5 || p.y <= p.yFin) { piezas.splice(i, 1); explotar(p.x, p.y, p.col); }
+        continue;
+      }
+      if (p.t === "chispa") {
+        p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .06; p.vida -= p.dec;
+        if (p.vida <= 0) { piezas.splice(i, 1); continue; }
+        xF.globalAlpha = Math.max(p.vida, 0); xF.fillStyle = p.col;
+        if (p.r > 2.2) estrella(xF, p.x, p.y, p.r * p.vida + .4); else { xF.beginPath(); xF.arc(p.x, p.y, p.r, 0, 7); xF.fill(); }
+        xF.globalAlpha = 1; continue;
+      }
+      if (p.t === "luz") {
+        p.vida -= .05; if (p.vida <= 0) { piezas.splice(i, 1); continue; }
+        var g = xF.createRadialGradient(p.x, p.y, 0, p.x, p.y, 120);
+        g.addColorStop(0, "rgba(255,240,200," + p.vida * .35 + ")"); g.addColorStop(1, "rgba(255,240,200,0)");
+        xF.fillStyle = g; xF.fillRect(p.x - 120, p.y - 120, 240, 240); continue;
+      }
+      // confeti y birretes
+      p.vy += p.t === "birrete" ? .28 : .2; p.vx *= .99; if (p.t === "conf") p.vy *= .985;
+      p.x += p.vx + (p.t === "conf" ? Math.sin(p.rot) * .7 : 0); p.y += p.vy; p.rot += p.vr;
+      if (p.y > H + 60) { piezas.splice(i, 1); continue; }
+      xF.save(); xF.translate(p.x, p.y); xF.rotate(p.rot);
+      if (p.t === "birrete") dibBirrete(xF, p.s);
+      else { xF.fillStyle = p.col; if (p.circ) { xF.beginPath(); xF.arc(0, 0, p.h * .7, 0, 7); xF.fill(); } else { xF.scale(1, Math.cos(p.rot * 2)); xF.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); } }
+      xF.restore();
+    }
+  }
+  // chispas al tocar
   window.addEventListener("pointerdown", function (e) {
     if (quieto) return;
-    for (var i = 0; i < 10; i++) {
-      var ang = Math.random() * Math.PI * 2, vel = Math.random() * 2.5 + 1;
-      chispas.push({ x: e.clientX, y: e.clientY, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 1, r: Math.random() * 2 + 1.5, vida: 1,
-        c: Math.random() < .5 ? "243,227,166" : "255,255,255" });
+    for (var i = 0; i < 12; i++) {
+      var a = Math.random() * 7, v = Math.random() * 3 + 1;
+      piezas.push({ t: "chispa", x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, vida: 1, dec: .025, col: i % 2 ? "#fff3c4" : "#ffffff", r: Math.random() * 1.5 + 2.3 });
     }
   });
 
-  // ---------- Confeti ----------
-  var cf = $("confeti").getContext("2d"), piezas = [];
-  var colores = ["#e8ecf6", "#c9d1e4", "#d9c27a", "#f3e3a6", "#ffffff", "#8f9bbb", "#33449a"];
-  function lanzarConfeti() {
-    if (quieto) return;
-    for (var i = 0; i < 170; i++) {
-      var ang = -Math.PI / 2 + (Math.random() - .5) * 2.2, vel = Math.random() * 11 + 6;
-      piezas.push({ x: W / 2, y: H * .55, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, w: Math.random() * 8 + 5, h: Math.random() * 5 + 3,
-        rot: Math.random() * 6, vr: (Math.random() - .5) * .3, col: colores[i % colores.length], forma: i % 6 === 0 ? "gorro" : i % 3 === 0 ? "circ" : "rect" });
-    }
-  }
-  function gorrito(c, w) {
-    c.beginPath(); c.moveTo(0, -w * .5); c.lineTo(w, 0); c.lineTo(0, w * .5); c.lineTo(-w, 0); c.closePath(); c.fill();
-    c.fillRect(-w * .45, 0, w * .9, w * .45);
-  }
-  function dibujarConfeti() {
-    cf.clearRect(0, 0, W, H);
-    for (var i = piezas.length - 1; i >= 0; i--) {
-      var p = piezas[i];
-      p.vy += .22; p.vx *= .985; p.vy *= .985; p.x += p.vx + Math.sin(p.rot) * .6; p.y += p.vy; p.rot += p.vr;
-      if (p.y > H + 40) { piezas.splice(i, 1); continue; }
-      cf.save(); cf.translate(p.x, p.y); cf.rotate(p.rot); cf.fillStyle = p.col;
-      if (p.forma === "gorro") { cf.fillStyle = "#16214d"; gorrito(cf, 9); cf.fillStyle = "#d9c27a"; cf.fillRect(7, 0, 1.5, 7); }
-      else if (p.forma === "circ") { cf.beginPath(); cf.arc(0, 0, p.h * .7, 0, 7); cf.fill(); }
-      else { cf.scale(1, Math.cos(p.rot * 2)); cf.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
-      cf.restore();
-    }
-  }
-
   function bucle(t) {
     dibujarPolvo(t);
-    if (piezas.length) dibujarConfeti();
+    if (piezas.length || xF._sucio) { dibujarFx(); xF._sucio = piezas.length > 0; }
     requestAnimationFrame(bucle);
   }
-  if (!quieto) requestAnimationFrame(bucle); else dibujarPolvo(0);
+  requestAnimationFrame(bucle);
 
-  // ---------- Abrir el sobre ----------
-  var abierto = false, portada = $("portada");
-  $("sobre").onclick = function () {
+  /* ---------------- Música ---------------- */
+  var audio = $("audio"), player = $("player");
+  audio.src = C.musica || "";
+  var hayMusica = true;
+  audio.addEventListener("error", function () { hayMusica = false; $("notaMusica").hidden = false; });
+  function iconos(sonando) {
+    var ref = sonando ? "#i-pausa" : "#i-play";
+    document.querySelectorAll("#play use, #bMusica use").forEach(function (u) { u.setAttribute("href", ref); });
+    player.classList.toggle("playing", sonando);
+    $("bMusica").classList.toggle("sonando", sonando);
+  }
+  function play(callado) {
+    var p = audio.play();
+    if (p && p.then) p.then(function () { iconos(true); }).catch(function () { if (!callado && (!hayMusica || audio.error)) aviso("Pronto agregaremos nuestra canción 🎶"); });
+  }
+  function pausa() { audio.pause(); iconos(false); }
+  function alternar() { audio.paused ? play(false) : pausa(); }
+  $("play").onclick = alternar; $("bMusica").onclick = alternar;
+
+  /* ---------------- Entrada de celebración ---------------- */
+  var ent = $("entrada"), abierto = false;
+  async function abrir() {
     if (abierto) return; abierto = true;
-    play(); // la música necesita el toque del usuario
-    if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
-    var t = quieto ? 0 : 1;
-    portada.classList.add("abriendo");
-    setTimeout(function () {
-      portada.classList.add("saliendo");
-      lanzarConfeti();
-      $("invitacion").hidden = false;
-      document.body.classList.remove("locked");
-    }, 1900 * t);
-    setTimeout(function () {
-      portada.classList.add("fuera");
-      document.body.classList.add("listo");
-      observar();
-    }, 2300 * t);
-    setTimeout(function () { portada.style.display = "none"; }, 3400 * t);
-  };
-  $("volver").onclick = function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    play(true);
+    try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
+    ent.classList.add("abriendo");
+    await espera(1600);
+    ent.classList.add("cuenta");
+    var num = $("num");
+    for (var n = 3; n >= 1; n--) {
+      num.textContent = n; num.className = ""; void num.offsetWidth; num.className = "go";
+      ent.classList.remove("anillo"); void ent.offsetWidth; ent.classList.add("anillo");
+      confeti(W / 2, H / 2, 14, 7, 6);
+      await espera(800);
+    }
+    ent.classList.add("cerrar", "feliz", "destello");
+    fuegos(5); confeti(W / 2, H * .6, 160, 2.4, 13);
+    await espera(1500);
+    $("inv").hidden = false;
+    document.body.classList.remove("locked");
+    window.scrollTo(0, 0);
+    ent.classList.add("fin");
+    document.body.classList.add("listo");
+    lanzarBirretes(W < 600 ? 9 : 14);
+    confeti(0, H, 60, 1.2, 14); confeti(W, H, 60, 1.2, 14);
+    observar();
+    setTimeout(function () { $("barra").hidden = false; requestAnimationFrame(function () { $("barra").classList.add("on"); }); }, 1600);
+    await espera(1600);
+    ent.style.display = "none";
+    iniciarFuegosPortada();
+  }
+  $("sobre").onclick = abrir; $("toca").onclick = abrir;
 
-  // ---------- Cuenta regresiva con giro ----------
+  // Fuegos artificiales de vez en cuando mientras se ve la portada
+  function iniciarFuegosPortada() {
+    if (quieto) return;
+    setInterval(function () {
+      if (document.hidden || window.scrollY > H * .5) return;
+      cohete(W * (.15 + Math.random() * .7), H * (.1 + Math.random() * .25));
+    }, 2600);
+  }
+
+  // Tocar el nombre: ola + fuegos
+  $("nombre").addEventListener("click", function () {
+    this.querySelectorAll(".l").forEach(function (l, i) {
+      setTimeout(function () { l.classList.remove("ola"); void l.offsetWidth; l.classList.add("ola"); }, i * 70);
+    });
+    fuegos(2);
+  });
+
+  /* ---------------- Globos ---------------- */
+  var globos = "", tonos = ["#e6c260", "#b9c2d8", "#ffffff", "#2a3a85", "#fff3c4"];
+  for (var g = 0; g < 9; g++) {
+    var col = tonos[g % tonos.length];
+    globos += '<span class="globo" style="left:' + (4 + g * 11) + '%;background:radial-gradient(circle at 35% 30%,#ffffffaa,' + col + ' 45%,' + col + ');animation-duration:' + (14 + (g * 7) % 9) + 's;animation-delay:' + (-(g * 2.3)) + 's;transform:scale(' + (.6 + (g % 3) * .2) + ')"></span>';
+  }
+  $("globos").innerHTML = globos;
+
+  /* ---------------- Cuenta regresiva ---------------- */
   var meta = new Date(C.fechaISO).getTime();
   function pad(n) { return String(n).padStart(2, "0"); }
   function poner(id, v) {
-    var el = $(id);
-    if (el.textContent === v) return;
-    el.textContent = v;
-    el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip");
+    var el = $(id); if (el.textContent === v) return;
+    el.textContent = v; el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip");
   }
   function tick() {
     var r = Math.max(0, meta - Date.now()) / 1000;
-    poner("d", String(Math.floor(r / 86400)));
-    poner("h", pad(Math.floor(r / 3600) % 24));
-    poner("m", pad(Math.floor(r / 60) % 60));
-    poner("s", pad(Math.floor(r) % 60));
+    poner("d", String(Math.floor(r / 86400))); poner("h", pad(Math.floor(r / 3600) % 24));
+    poner("m", pad(Math.floor(r / 60) % 60)); poner("s", pad(Math.floor(r) % 60));
   }
   tick(); setInterval(tick, 1000);
 
-  // ---------- Confirmación por WhatsApp ----------
+  /* ---------------- Galería ---------------- */
+  var fotos = (C.fotos && C.fotos.length) ? C.fotos : null;
+  var adornos = [
+    { html: "<b>DC</b>", cap: "Promoción D'COUSS" },
+    { html: '<svg viewBox="0 0 64 44"><use href="#i-birrete"/></svg>', cap: "Clase " + (C.anio || "2026") },
+    { html: "<b>" + esc(String(C.anio || "2026")) + "</b>", cap: "Una etapa inolvidable" },
+    { html: '<svg viewBox="0 0 24 24" style="width:70px;height:70px"><use href="#i-chispa"/></svg>', cap: "¡Lo logramos!" },
+  ];
+  var slides = fotos ? fotos.map(function (src, i) { return { img: src, cap: "" }; }) : adornos;
+  $("pista").innerHTML = slides.map(function (s, i) {
+    var r = (i % 2 ? 3 : -3) + "deg";
+    return '<figure class="foto" style="--r:' + r + '" data-i="' + i + '">' +
+      (s.img ? '<img src="' + esc(encodeURI(s.img)) + '" alt="Foto de la promoción ' + (i + 1) + '" loading="lazy">' : '<div class="adorno">' + s.html + "</div>") +
+      "<figcaption>" + esc(s.cap) + "</figcaption></figure>";
+  }).join("");
+  $("puntos").innerHTML = slides.map(function () { return "<span></span>"; }).join("");
+  var pista = $("pista"), figs = pista.querySelectorAll(".foto"), puntos = $("puntos").children, actual = 0, tocado = false;
+  function marcar() {
+    var centro = pista.scrollLeft + pista.clientWidth / 2, mejor = 0, dist = 1e9;
+    figs.forEach(function (f, i) { var d = Math.abs(f.offsetLeft + f.offsetWidth / 2 - centro); if (d < dist) { dist = d; mejor = i; } });
+    actual = mejor;
+    figs.forEach(function (f, i) { f.classList.toggle("activa", i === mejor); puntos[i].classList.toggle("on", i === mejor); });
+  }
+  function ir(i) {
+    actual = (i + figs.length) % figs.length;
+    var f = figs[actual];
+    pista.scrollTo({ left: f.offsetLeft - (pista.clientWidth - f.offsetWidth) / 2, behavior: "smooth" });
+  }
+  pista.addEventListener("scroll", function () { requestAnimationFrame(marcar); }, { passive: true });
+  pista.addEventListener("pointerdown", function () { tocado = true; });
+  $("prev").onclick = function () { tocado = true; ir(actual - 1); };
+  $("next").onclick = function () { tocado = true; ir(actual + 1); };
+  $("galeria").addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") ir(actual - 1); if (e.key === "ArrowRight") ir(actual + 1); });
+  setInterval(function () { if (!tocado && !document.hidden && document.body.classList.contains("listo")) ir(actual + 1); }, 3800);
+  marcar();
+  pista.addEventListener("click", function (e) {
+    var f = e.target.closest(".foto"); if (!f) return;
+    $("visorCont").innerHTML = ""; $("visorCont").appendChild(f.cloneNode(true));
+    $("visor").hidden = false;
+  });
+  $("cerrarVisor").onclick = function () { $("visor").hidden = true; };
+  $("visor").addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });
+
+  /* ---------------- Programa ---------------- */
+  $("programa").innerHTML = (C.programa || []).map(function (p, i) {
+    return '<li class="hito" style="transition-delay:' + (i * .08) + 's"><time>' + esc(p.hora) + "</time><h3>" + esc(p.titulo) + "</h3><p>" + esc(p.detalle) + "</p></li>";
+  }).join("");
+
+  /* ---------------- Calendario ---------------- */
+  var ini = new Date(C.fechaISO), fin = new Date(ini.getTime() + (C.duracionHoras || 4) * 3600000);
+  var fmt = function (d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
+  var titulo = "Graduación " + (C.promocion || "");
+  var lugarTxt = [C.lugar, C.direccion].filter(Boolean).join(", ");
+  $("gcal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(titulo) +
+    "&dates=" + fmt(ini) + "/" + fmt(fin) + "&location=" + encodeURIComponent(lugarTxt) + "&details=" + encodeURIComponent("¡Te esperamos! " + location.href);
+  $("ics").onclick = function () {
+    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DCOUSS//Invitacion//ES", "BEGIN:VEVENT", "UID:" + fmt(ini) + "@dcouss",
+      "DTSTAMP:" + fmt(new Date()), "DTSTART:" + fmt(ini), "DTEND:" + fmt(fin), "SUMMARY:" + titulo, "LOCATION:" + lugarTxt,
+      "DESCRIPTION:¡Te esperamos!", "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Mañana es la graduación", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    a.download = "graduacion-dcouss.ics"; document.body.appendChild(a); a.click(); a.remove();
+    aviso("📅 Evento descargado: ábrelo para agregarlo a tu calendario");
+  };
+
+  /* ---------------- Mapa ---------------- */
+  var mapaCargado = false;
+  function cargarMapa() {
+    if (mapaCargado || !C.mapaBusqueda) return; mapaCargado = true;
+    var f = document.createElement("iframe");
+    f.title = "Mapa del lugar"; f.loading = "lazy"; f.referrerPolicy = "no-referrer-when-downgrade";
+    f.src = "https://www.google.com/maps?q=" + encodeURIComponent(C.mapaBusqueda) + "&output=embed";
+    f.onload = function () { $("mapa").classList.add("cargado"); };
+    $("mapa").appendChild(f);
+  }
+
+  /* ---------------- Compartir ---------------- */
+  $("bCompartir").onclick = function () {
+    var datos = { title: titulo, text: "🎓 ¡Estás invitado a la graduación de la " + (C.promocion || "promoción") + "!", url: location.href };
+    if (navigator.share) { navigator.share(datos).catch(function () {}); return; }
+    window.open("https://wa.me/?text=" + encodeURIComponent(datos.text + " " + datos.url), "_blank");
+  };
+
+  /* ---------------- Formulario ---------------- */
+  var acomp = 0;
+  function setAcomp(v) { acomp = Math.max(0, Math.min(6, v)); var o = $("acomp"); o.textContent = acomp; o.classList.remove("pop"); void o.offsetWidth; o.classList.add("pop"); }
+  $("mas").onclick = function () { setAcomp(acomp + 1); };
+  $("menos").onclick = function () { setAcomp(acomp - 1); };
   $("rsvp").onsubmit = function (e) {
     e.preventDefault();
     var f = new FormData(this);
     var msg = "🎓 *Confirmación – " + (C.promocion || "Promoción") + "*\n" +
-      "Nombre: " + f.get("nombre") + "\n" +
-      "Respuesta: " + f.get("asiste") + "\n" +
-      "Acompañantes: " + f.get("acomp") +
-      (f.get("cancion") ? "\nCanción sugerida: " + f.get("cancion") : "");
+      "Nombre: " + f.get("nombre") + "\nRespuesta: " + f.get("asiste") + "\nAcompañantes: " + acomp +
+      (f.get("cancion") ? "\nCanción: " + f.get("cancion") : "") + (f.get("mensaje") ? "\nMensaje: " + f.get("mensaje") : "");
     var url = "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent(msg);
-    var w = window.open(url, "_blank");
-    if (!w) location.href = url;
+    var w = window.open(url, "_blank"); if (!w) location.href = url;
     $("ok").hidden = false;
     var r = this.getBoundingClientRect();
-    lanzarMini(r.left + r.width / 2, r.bottom - 40);
+    if (String(f.get("asiste")).indexOf("Sí") >= 0) { confeti(r.left + r.width / 2, Math.min(r.bottom, H) - 40, 120, 2, 12); fuegos(3); }
   };
-  function lanzarMini(x, y) {
-    if (quieto) return;
-    for (var i = 0; i < 60; i++) {
-      var ang = -Math.PI / 2 + (Math.random() - .5) * 2, vel = Math.random() * 7 + 3;
-      piezas.push({ x: x, y: y, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, w: 7, h: 4, rot: Math.random() * 6,
-        vr: (Math.random() - .5) * .3, col: colores[i % colores.length], forma: i % 3 ? "rect" : "circ" });
-    }
-  }
 
-  // ---------- Aparición al hacer scroll ----------
+  /* ---------------- Final ---------------- */
+  $("fuegos").onclick = function () { fuegos(7); lanzarBirretes(6); };
+
+  /* ---------------- Avisos ---------------- */
+  var tAviso;
+  function aviso(txt) { var t = $("toast"); t.textContent = txt; t.classList.add("on"); clearTimeout(tAviso); tAviso = setTimeout(function () { t.classList.remove("on"); }, 3000); }
+
+  /* ---------------- Scroll: apariciones, línea de tiempo, parallax ---------------- */
   function observar() {
-    var els = document.querySelectorAll(".rv");
-    if (!("IntersectionObserver" in window)) { els.forEach(function (el) { el.classList.add("visible"); }); return; }
     var io = new IntersectionObserver(function (ents) {
       ents.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
+        if (!en.isIntersecting) return;
+        en.target.classList.add("visible"); io.unobserve(en.target);
+        if (en.target.closest("#ubicacion")) cargarMapa();
       });
-    }, { threshold: 0.18, rootMargin: "0px 0px -40px 0px" });
-    els.forEach(function (el) { io.observe(el); });
+    }, { threshold: .15, rootMargin: "0px 0px -40px 0px" });
+    document.querySelectorAll("[data-anim], .hito").forEach(function (el) { io.observe(el); });
   }
+  var lt = $("programa"), rayos = document.querySelector(".rayos"), sello = document.querySelector(".sello-giro"), pend = false;
+  window.addEventListener("scroll", function () {
+    if (pend) return; pend = true;
+    requestAnimationFrame(function () {
+      pend = false;
+      var y = window.scrollY;
+      if (y < H * 1.2) { rayos.style.translate = "0 " + y * .35 + "px"; sello.style.translate = "0 " + y * .2 + "px"; }
+      var r = lt.getBoundingClientRect(), p = (H * .7 - r.top) / r.height;
+      lt.style.setProperty("--prog", Math.max(0, Math.min(1, p)) * 100 + "%");
+    });
+  }, { passive: true });
+
+  // Inclinación 3D de las tarjetas al mover el dedo o el mouse
+  if (!quieto) document.querySelectorAll(".fecha-card,.vest,.mapa-card,.player").forEach(function (el) {
+    el.addEventListener("pointermove", function (e) {
+      if (!el.classList.contains("visible")) return;
+      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.style.transform = "perspective(800px) rotateY(" + x * 10 + "deg) rotateX(" + (-y * 10) + "deg)";
+    });
+    el.addEventListener("pointerleave", function () { el.style.transform = ""; });
+  });
 })();

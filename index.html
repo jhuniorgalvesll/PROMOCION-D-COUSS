@@ -4,147 +4,217 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Promoción D'COUSS · Invitación de Graduación</title>
-<meta name="description" content="Estás invitado a nuestra ceremonia de graduación.">
+<meta name="description" content="¡Estás invitado a la graduación de la Promoción D'COUSS!">
 <meta property="og:title" content="Promoción D'COUSS · Invitación de Graduación">
-<meta property="og:description" content="Estás invitado a nuestra ceremonia de graduación. ¡Toca para abrir!">
-<meta name="theme-color" content="#0b1230">
+<meta property="og:description" content="¡Estás invitado a nuestra graduación! Toca para abrir tu invitación.">
+<meta name="theme-color" content="#070b1f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dancing+Script:wght@600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="config.js"></script>
 </head>
 <body class="locked">
 
-<!-- Partículas de brillo (fondo) y confeti (encima) -->
-<canvas id="polvo" aria-hidden="true"></canvas>
-<canvas id="confeti" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#e6c260"/><stop offset="1" stop-color="#b8862b"/></linearGradient>
+    <symbol id="i-birrete" viewBox="0 0 64 44"><path d="M32 2 2 14l30 12 30-12z"/><path d="M14 19v9c0 5 8 9 18 9s18-4 18-9v-9L32 26z" opacity=".8"/><path d="M58 15v16" stroke="currentColor" stroke-width="2.5" fill="none"/><circle cx="58" cy="33" r="3.2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zm-2 8h14v10H5zm2 2v3h3v-3z"/></symbol>
+    <symbol id="i-compartir" viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></symbol>
+    <symbol id="i-chispa" viewBox="0 0 24 24"><path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></symbol>
+    <symbol id="i-traje" viewBox="0 0 48 48"><path d="M17 4h14l7 8-4 32H14L10 12z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 4l7 14 7-14M24 18v26M21 8l3 4 3-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-vestido" viewBox="0 0 48 48"><path d="M18 4l2 10-8 30h24l-8-30 2-10M20 14h8M18 4c2 3 10 3 12 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
 
-<!-- ============ PORTADA CON SOBRE ============ -->
-<section id="portada" aria-label="Portada">
-  <div class="aurora"></div>
+<canvas id="polvo" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- ================= ENTRADA ================= -->
+<section id="entrada" aria-label="Entrada">
+  <div class="focos"><span></span><span></span></div>
   <div class="halo"></div>
 
-  <svg class="cap" viewBox="0 0 64 44" aria-hidden="true">
-    <defs><linearGradient id="gcap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#c9d1e4"/><stop offset="1" stop-color="#8f9bbb"/></linearGradient></defs>
-    <path d="M32 2 2 14l30 12 30-12z" fill="url(#gcap)"/>
-    <path d="M14 19v9c0 5 8 9 18 9s18-4 18-9v-9L32 26z" fill="#b9c2d8"/>
-    <path class="borla" d="M58 15v16" stroke="#e8ecf6" stroke-width="2"/>
-    <circle class="borla" cx="58" cy="33" r="3" fill="#d9c27a"/>
-  </svg>
-
-  <p class="script intro" id="intro">Estás invitado a nuestra<br>ceremonia de graduación…</p>
-
-  <div class="escena">
-    <button id="sobre" class="sobre" aria-label="Abrir invitación">
-      <span class="sobre-cuerpo"></span>
-      <span class="tarjeta"><span class="script">Promoción</span><b>D'COUSS</b><small>Clase 2026</small></span>
-      <span class="sobre-frente"></span>
-      <span class="solapa"><span class="solapa-int"></span></span>
-      <span class="sello"><span>DC</span></span>
-      <span class="brillo"></span>
-    </button>
-    <div class="sombra"></div>
+  <div class="paso paso-sobre">
+    <p class="etiqueta">Tienes una invitación especial</p>
+    <svg class="cap-intro"><use href="#i-birrete"/></svg>
+    <div class="escena">
+      <button id="sobre" class="sobre" aria-label="Abrir invitación">
+        <span class="sobre-cuerpo"></span>
+        <span class="tarjeta"><span class="tarjeta-pre">Promoción</span><b>D'COUSS</b><small>Clase 2026</small></span>
+        <span class="sobre-frente"></span>
+        <span class="solapa"><span class="solapa-int"></span></span>
+        <span class="sello">DC</span>
+        <span class="brillo"></span>
+      </button>
+      <div class="sombra"></div>
+    </div>
+    <button class="toca" id="toca">Toca para abrir</button>
   </div>
-  <p class="toca"><span class="dedo">☝</span> TOCA PARA ABRIR</p>
+
+  <div class="paso paso-cuenta" aria-hidden="true"><span id="num"></span></div>
+  <div class="paso paso-feliz" aria-hidden="true">
+    <p class="feliz-1">¡Felicidades!</p>
+    <p class="feliz-2">Promoción D'COUSS</p>
+  </div>
+
+  <div class="telon izq"></div><div class="telon der"></div>
   <div class="flash"></div>
 </section>
 
-<!-- ============ INVITACIÓN ============ -->
-<main id="invitacion" hidden>
+<!-- ================= INVITACIÓN ================= -->
+<main id="inv" hidden>
 
-  <section class="hero oscuro">
-    <div class="aurora"></div>
-    <p class="kicker a" style="--d:0">Estás invitado a la graduación de la</p>
-    <div class="clase a" style="--d:1"><span class="script">Clase</span><span class="anio" data-f="anio"></span></div>
+  <!-- PORTADA -->
+  <section class="hero" id="inicio">
+    <div class="rayos" aria-hidden="true"></div>
+    <div class="globos" id="globos" aria-hidden="true"></div>
+
+    <div class="sello-giro" aria-hidden="true">
+      <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+        <text textLength="486" lengthAdjust="spacing"><textPath href="#circ" textLength="486" lengthAdjust="spacing">CLASE 2026 ✦ PROMOCIÓN D'COUSS ✦ GRADUACIÓN ✦ </textPath></text></svg>
+      <svg class="sello-cap"><use href="#i-birrete"/></svg>
+    </div>
+
+    <p class="pre a" style="--d:0">Estás invitado a la graduación de la</p>
     <h1>
-      <span class="script a" style="--d:2">Promoción</span>
-      <span class="nombre" id="nombre" aria-label="D'COUSS">D'COUSS</span>
+      <span class="h1-pre a" style="--d:1">Promoción</span>
+      <span class="nombre" id="nombre">D'COUSS</span>
     </h1>
-    <div class="linea a" style="--d:5"></div>
-    <p class="colegio a" style="--d:6" data-f="colegio"></p>
+    <p class="colegio a" style="--d:6"><span data-f="colegio"></span> · <span data-f="anio"></span></p>
     <p class="frase a" style="--d:7" data-f="frase"></p>
 
-    <div class="polaroids" id="polaroids"></div>
+    <div class="cuenta a" style="--d:8" id="cuenta">
+      <div class="u"><div class="card"><b id="d">0</b></div><small>días</small></div>
+      <div class="u"><div class="card"><b id="h">00</b></div><small>horas</small></div>
+      <div class="u"><div class="card"><b id="m">00</b></div><small>min</small></div>
+      <div class="u"><div class="card"><b id="s">00</b></div><small>seg</small></div>
+    </div>
 
-    <!-- Reproductor -->
-    <div class="player rv">
+    <a href="#detalles" class="bajar a" style="--d:9">Ver detalles<span></span></a>
+  </section>
+
+  <!-- GALERÍA -->
+  <section class="sec" id="galeria">
+    <h2 class="titulo" data-anim="up"><small>Nuestros recuerdos</small>Galería</h2>
+    <div class="carrusel" data-anim="zoom">
+      <div class="pista" id="pista"></div>
+      <button class="nav prev" id="prev" aria-label="Foto anterior">‹</button>
+      <button class="nav next" id="next" aria-label="Foto siguiente">›</button>
+    </div>
+    <div class="puntos" id="puntos"></div>
+  </section>
+
+  <!-- MÚSICA -->
+  <section class="sec sec-musica">
+    <div class="player" id="player" data-anim="up">
       <div class="disco" aria-hidden="true"><span></span></div>
       <div class="player-info">
+        <small>Sonando ahora</small>
         <p class="cancion" data-f="tituloCancion"></p>
         <div class="onda" id="onda" aria-hidden="true"></div>
-        <div class="controles">
-          <button id="atras" aria-label="Reiniciar canción">⏮</button>
-          <button id="play" class="play" aria-label="Reproducir música"><span>▶</span></button>
-          <button id="silencio" aria-label="Silenciar">🔊</button>
-        </div>
       </div>
+      <button class="play" id="play" aria-label="Reproducir música"><svg><use href="#i-play"/></svg></button>
       <audio id="audio" loop preload="none"></audio>
     </div>
-
-    <p class="script celebrar rv">Queremos celebrar contigo</p>
-    <p class="caps rv">este día tan especial</p>
-    <div class="cuenta rv" id="cuenta">
-      <div class="u"><span class="card"><b id="d">0</b></span><small>días</small></div>
-      <div class="u"><span class="card"><b id="h">00</b></span><small>horas</small></div>
-      <div class="u"><span class="card"><b id="m">00</b></span><small>min</small></div>
-      <div class="u"><span class="card"><b id="s">00</b></span><small>seg</small></div>
-    </div>
-    <div class="scroll-hint" aria-hidden="true"><span></span></div>
+    <p class="nota-musica" id="notaMusica" hidden>Pronto agregaremos nuestra canción 🎶</p>
   </section>
 
-  <section class="claro">
-    <div class="bloque rv">
-      <div class="gema" aria-hidden="true"></div>
-      <h2 class="script">Día &amp; Hora</h2>
-      <p class="caps" data-f="fechaTexto"></p>
-      <p class="hora" data-f="horaTexto"></p>
+  <!-- DETALLES -->
+  <section class="sec" id="detalles">
+    <h2 class="titulo" data-anim="up"><small>Guarda la fecha</small>Día &amp; Hora</h2>
+    <div class="fecha-card" data-anim="flip">
+      <svg class="fc-ico"><use href="#i-cal"/></svg>
+      <p class="fc-fecha" data-f="fechaTexto"></p>
+      <p class="fc-hora" data-f="horaTexto"></p>
+      <div class="acciones">
+        <a class="btn oro" id="gcal" target="_blank" rel="noopener"><svg><use href="#i-cal"/></svg>Google Calendar</a>
+        <button class="btn linea" id="ics"><svg><use href="#i-cal"/></svg>iPhone / Otro</button>
+      </div>
     </div>
 
-    <div class="separador rv"></div>
+    <h2 class="titulo" data-anim="up"><small>Así será la noche</small>Programa</h2>
+    <ol class="linea-tiempo" id="programa"></ol>
+  </section>
 
-    <div class="bloque rv">
-      <div class="gema" aria-hidden="true"></div>
-      <h2 class="script">Ubicación</h2>
-      <p class="lugar" data-f="lugar"></p>
-      <p data-f="direccion"></p>
-      <a class="btn" id="btnMapa" target="_blank" rel="noopener">Ver ubicación en Maps</a>
+  <!-- UBICACIÓN -->
+  <section class="sec" id="ubicacion">
+    <h2 class="titulo" data-anim="up"><small>Te esperamos en</small>Ubicación</h2>
+    <div class="mapa-card" data-anim="up">
+      <div class="mapa" id="mapa"><span class="pin"><svg><use href="#i-pin"/></svg></span></div>
+      <div class="mapa-info">
+        <p class="lugar" data-f="lugar"></p>
+        <p class="dir" data-f="direccion"></p>
+        <a class="btn oro" id="btnMapa" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Cómo llegar</a>
+      </div>
     </div>
+  </section>
 
-    <div class="separador rv"></div>
-
-    <div class="bloque rv">
-      <div class="gema" aria-hidden="true"></div>
-      <h2 class="script">Confirma tu asistencia</h2>
-      <p>Nos haría muy felices contar con tu presencia.<br>Por favor confirma antes del <b data-f="fechaLimite"></b>.</p>
+  <!-- VESTIMENTA -->
+  <section class="sec" id="vestimenta">
+    <h2 class="titulo" data-anim="up"><small>Código de vestimenta</small>Dress Code</h2>
+    <div class="vest" data-anim="zoom">
+      <svg class="v-ico izq"><use href="#i-traje"/></svg>
+      <div><p class="v-tit" data-f="vestimenta"></p><p class="v-nota" data-f="vestimentaNota"></p></div>
+      <svg class="v-ico der"><use href="#i-vestido"/></svg>
     </div>
+  </section>
 
-    <form id="rsvp" class="rsvp rv">
+  <!-- CONFIRMACIÓN -->
+  <section class="sec" id="confirmar">
+    <h2 class="titulo" data-anim="up"><small>¿Nos acompañas?</small>Confirma tu asistencia</h2>
+    <p class="intro-rsvp" data-anim="up">Tu presencia hará esta noche aún más especial.<br>Confirma antes del <b data-f="fechaLimite"></b>.</p>
+    <form id="rsvp" class="rsvp" data-anim="up">
       <label>Nombre y apellido
-        <input name="nombre" required autocomplete="name" placeholder="Tu nombre completo">
+        <input name="nombre" required autocomplete="name" placeholder="Escribe tu nombre">
       </label>
       <fieldset>
-        <legend>¿Asistirás a la celebración?</legend>
-        <label class="opcion"><input type="radio" name="asiste" value="¡Sí, no me lo pierdo!" required><span>¡Sí, no me lo pierdo!</span></label>
-        <label class="opcion"><input type="radio" name="asiste" value="Lamentablemente no podré asistir"><span>Lamentablemente no podré asistir</span></label>
+        <legend>¿Asistirás?</legend>
+        <div class="opciones">
+          <label class="opcion"><input type="radio" name="asiste" value="¡Sí, ahí estaré!" required><span>🎉 ¡Sí, ahí estaré!</span></label>
+          <label class="opcion"><input type="radio" name="asiste" value="No podré asistir"><span>😢 No podré ir</span></label>
+        </div>
       </fieldset>
-      <label>Número de acompañantes
-        <select name="acomp"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+      <label>Acompañantes
+        <div class="contador"><button type="button" id="menos" aria-label="Menos">−</button><output id="acomp">0</output><button type="button" id="mas" aria-label="Más">+</button></div>
       </label>
-      <label>¿Qué canción te gustaría escuchar en la fiesta?
+      <label>¿Qué canción no puede faltar en la fiesta?
         <input name="cancion" placeholder="Opcional">
       </label>
-      <button class="btn" type="submit">Enviar por WhatsApp</button>
-      <p class="ok" id="ok" hidden>¡Gracias! Se abrió WhatsApp para enviar tu confirmación.</p>
+      <label>Mensaje para la promoción
+        <textarea name="mensaje" rows="2" placeholder="Opcional: unas palabras para los graduados"></textarea>
+      </label>
+      <button class="btn oro grande" type="submit"><svg><use href="#i-check"/></svg>Confirmar por WhatsApp</button>
+      <p class="ok" id="ok" hidden>¡Gracias! Se abrió WhatsApp para enviar tu confirmación 🎓</p>
     </form>
+  </section>
 
-    <div class="final rv">
-      <p class="script gracias">¡Te esperamos!</p>
-      <p class="firma">Promoción D'COUSS · <span data-f="anio"></span></p>
-      <a href="#" id="volver" class="volver">Volver al inicio</a>
-    </div>
+  <!-- FINAL -->
+  <section class="sec final">
+    <p class="te-esperamos" data-anim="zoom">¡Te esperamos!</p>
+    <p class="firma" data-anim="up">Promoción D'COUSS · <span data-f="anio"></span></p>
+    <button class="btn fuegos" id="fuegos" data-anim="up"><svg><use href="#i-chispa"/></svg>¡Lanzar fuegos artificiales!</button>
+    <a href="#inicio" class="volver">Volver al inicio ↑</a>
   </section>
 </main>
+
+<!-- Barra flotante de acciones -->
+<nav class="barra" id="barra" aria-label="Acciones rápidas" hidden>
+  <button id="bMusica" aria-label="Música"><svg><use href="#i-play"/></svg><span>Música</span></button>
+  <a href="#detalles"><svg><use href="#i-cal"/></svg><span>Fecha</span></a>
+  <a href="#confirmar" class="central"><svg><use href="#i-check"/></svg><span>Confirmar</span></a>
+  <a href="#ubicacion"><svg><use href="#i-pin"/></svg><span>Lugar</span></a>
+  <button id="bCompartir"><svg><use href="#i-compartir"/></svg><span>Compartir</span></button>
+</nav>
+
+<!-- Visor de fotos -->
+<div class="visor" id="visor" hidden><button aria-label="Cerrar" id="cerrarVisor">✕</button><div id="visorCont"></div></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="app.js"></script>
 </body>
