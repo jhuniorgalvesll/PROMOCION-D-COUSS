@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Promoción D'COUSS · Invitación de Graduación</title>
 <meta name="description" content="Estás invitado a nuestra ceremonia de graduación.">
 <meta property="og:title" content="Promoción D'COUSS · Invitación de Graduación">
@@ -16,78 +16,110 @@
 </head>
 <body class="locked">
 
+<!-- Partículas de brillo (fondo) y confeti (encima) -->
+<canvas id="polvo" aria-hidden="true"></canvas>
+<canvas id="confeti" aria-hidden="true"></canvas>
+
 <!-- ============ PORTADA CON SOBRE ============ -->
 <section id="portada" aria-label="Portada">
-  <div class="stars"></div>
-  <svg class="cap" viewBox="0 0 64 40" aria-hidden="true"><path d="M32 2 2 14l30 12 30-12z" fill="#e8ecf6"/><path d="M14 19v9c0 5 8 9 18 9s18-4 18-9v-9L32 26z" fill="#c9d1e4"/><path d="M58 15v14" stroke="#e8ecf6" stroke-width="2"/><circle cx="58" cy="31" r="2.6" fill="#d9c27a"/></svg>
-  <p class="script intro">Estás invitado a nuestra<br>ceremonia de graduación…</p>
+  <div class="aurora"></div>
+  <div class="halo"></div>
 
-  <button id="sobre" class="sobre" aria-label="Abrir invitación">
-    <span class="sobre-cuerpo"></span>
-    <span class="tarjeta"><span class="script">Promoción</span><b>D'COUSS</b></span>
-    <span class="sobre-frente"></span>
-    <span class="solapa"></span>
-    <span class="sello">DC</span>
-  </button>
-  <p class="toca">TOCA PARA ABRIR</p>
+  <svg class="cap" viewBox="0 0 64 44" aria-hidden="true">
+    <defs><linearGradient id="gcap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#c9d1e4"/><stop offset="1" stop-color="#8f9bbb"/></linearGradient></defs>
+    <path d="M32 2 2 14l30 12 30-12z" fill="url(#gcap)"/>
+    <path d="M14 19v9c0 5 8 9 18 9s18-4 18-9v-9L32 26z" fill="#b9c2d8"/>
+    <path class="borla" d="M58 15v16" stroke="#e8ecf6" stroke-width="2"/>
+    <circle class="borla" cx="58" cy="33" r="3" fill="#d9c27a"/>
+  </svg>
+
+  <p class="script intro" id="intro">Estás invitado a nuestra<br>ceremonia de graduación…</p>
+
+  <div class="escena">
+    <button id="sobre" class="sobre" aria-label="Abrir invitación">
+      <span class="sobre-cuerpo"></span>
+      <span class="tarjeta"><span class="script">Promoción</span><b>D'COUSS</b><small>Clase 2026</small></span>
+      <span class="sobre-frente"></span>
+      <span class="solapa"><span class="solapa-int"></span></span>
+      <span class="sello"><span>DC</span></span>
+      <span class="brillo"></span>
+    </button>
+    <div class="sombra"></div>
+  </div>
+  <p class="toca"><span class="dedo">☝</span> TOCA PARA ABRIR</p>
+  <div class="flash"></div>
 </section>
 
 <!-- ============ INVITACIÓN ============ -->
 <main id="invitacion" hidden>
 
   <section class="hero oscuro">
-    <div class="stars"></div>
-    <p class="kicker">Estás invitado a la graduación de la</p>
-    <div class="clase"><span class="script">Clase</span><span class="anio" data-f="anio"></span></div>
-    <h1><span class="script">Promoción</span><span class="nombre">D'COUSS</span></h1>
-    <p class="colegio" data-f="colegio"></p>
-    <p class="frase" data-f="frase"></p>
+    <div class="aurora"></div>
+    <p class="kicker a" style="--d:0">Estás invitado a la graduación de la</p>
+    <div class="clase a" style="--d:1"><span class="script">Clase</span><span class="anio" data-f="anio"></span></div>
+    <h1>
+      <span class="script a" style="--d:2">Promoción</span>
+      <span class="nombre" id="nombre" aria-label="D'COUSS">D'COUSS</span>
+    </h1>
+    <div class="linea a" style="--d:5"></div>
+    <p class="colegio a" style="--d:6" data-f="colegio"></p>
+    <p class="frase a" style="--d:7" data-f="frase"></p>
 
     <div class="polaroids" id="polaroids"></div>
 
     <!-- Reproductor -->
-    <div class="player">
-      <div class="onda" id="onda" aria-hidden="true"></div>
-      <p class="cancion" data-f="tituloCancion"></p>
-      <div class="controles">
-        <button id="atras" aria-label="Reiniciar canción">⏮</button>
-        <button id="play" class="play" aria-label="Reproducir música">▶</button>
-        <button id="silencio" aria-label="Silenciar">🔊</button>
+    <div class="player rv">
+      <div class="disco" aria-hidden="true"><span></span></div>
+      <div class="player-info">
+        <p class="cancion" data-f="tituloCancion"></p>
+        <div class="onda" id="onda" aria-hidden="true"></div>
+        <div class="controles">
+          <button id="atras" aria-label="Reiniciar canción">⏮</button>
+          <button id="play" class="play" aria-label="Reproducir música"><span>▶</span></button>
+          <button id="silencio" aria-label="Silenciar">🔊</button>
+        </div>
       </div>
       <audio id="audio" loop preload="none"></audio>
     </div>
 
-    <p class="script celebrar">Queremos celebrar contigo</p>
-    <p class="caps">este día tan especial</p>
-    <div class="cuenta" id="cuenta">
-      <div><b id="d">0</b><small>días</small></div><i>:</i>
-      <div><b id="h">00</b><small>horas</small></div><i>:</i>
-      <div><b id="m">00</b><small>minutos</small></div><i>:</i>
-      <div><b id="s">00</b><small>segundos</small></div>
+    <p class="script celebrar rv">Queremos celebrar contigo</p>
+    <p class="caps rv">este día tan especial</p>
+    <div class="cuenta rv" id="cuenta">
+      <div class="u"><span class="card"><b id="d">0</b></span><small>días</small></div>
+      <div class="u"><span class="card"><b id="h">00</b></span><small>horas</small></div>
+      <div class="u"><span class="card"><b id="m">00</b></span><small>min</small></div>
+      <div class="u"><span class="card"><b id="s">00</b></span><small>seg</small></div>
     </div>
+    <div class="scroll-hint" aria-hidden="true"><span></span></div>
   </section>
 
   <section class="claro">
-    <div class="gema" aria-hidden="true"></div>
-    <h2 class="script">Día &amp; Hora</h2>
-    <p class="caps" data-f="fechaTexto"></p>
-    <p class="caps" data-f="horaTexto"></p>
+    <div class="bloque rv">
+      <div class="gema" aria-hidden="true"></div>
+      <h2 class="script">Día &amp; Hora</h2>
+      <p class="caps" data-f="fechaTexto"></p>
+      <p class="hora" data-f="horaTexto"></p>
+    </div>
 
-    <div class="separador"></div>
+    <div class="separador rv"></div>
 
-    <div class="gema" aria-hidden="true"></div>
-    <h2 class="script">Ubicación</h2>
-    <p class="lugar" data-f="lugar"></p>
-    <p data-f="direccion"></p>
-    <a class="btn" id="btnMapa" target="_blank" rel="noopener">Ver ubicación en Maps</a>
+    <div class="bloque rv">
+      <div class="gema" aria-hidden="true"></div>
+      <h2 class="script">Ubicación</h2>
+      <p class="lugar" data-f="lugar"></p>
+      <p data-f="direccion"></p>
+      <a class="btn" id="btnMapa" target="_blank" rel="noopener">Ver ubicación en Maps</a>
+    </div>
 
-    <div class="separador"></div>
+    <div class="separador rv"></div>
 
-    <div class="gema" aria-hidden="true"></div>
-    <h2 class="script">Confirma tu asistencia</h2>
-    <p>Nos haría muy felices contar con tu presencia.<br>Por favor confirma antes del <b data-f="fechaLimite"></b>.</p>
+    <div class="bloque rv">
+      <div class="gema" aria-hidden="true"></div>
+      <h2 class="script">Confirma tu asistencia</h2>
+      <p>Nos haría muy felices contar con tu presencia.<br>Por favor confirma antes del <b data-f="fechaLimite"></b>.</p>
+    </div>
 
-    <form id="rsvp" class="rsvp">
+    <form id="rsvp" class="rsvp rv">
       <label>Nombre y apellido
         <input name="nombre" required autocomplete="name" placeholder="Tu nombre completo">
       </label>
@@ -102,12 +134,15 @@
       <label>¿Qué canción te gustaría escuchar en la fiesta?
         <input name="cancion" placeholder="Opcional">
       </label>
-      <button class="btn oscuro-btn" type="submit">Enviar por WhatsApp</button>
+      <button class="btn" type="submit">Enviar por WhatsApp</button>
+      <p class="ok" id="ok" hidden>¡Gracias! Se abrió WhatsApp para enviar tu confirmación.</p>
     </form>
 
-    <p class="script gracias">¡Te esperamos!</p>
-    <p class="firma">Promoción D'COUSS · <span data-f="anio"></span></p>
-    <a href="#" id="volver" class="volver">Volver al inicio</a>
+    <div class="final rv">
+      <p class="script gracias">¡Te esperamos!</p>
+      <p class="firma">Promoción D'COUSS · <span data-f="anio"></span></p>
+      <a href="#" id="volver" class="volver">Volver al inicio</a>
+    </div>
   </section>
 </main>
 
