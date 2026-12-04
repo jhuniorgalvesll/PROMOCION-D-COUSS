@@ -181,7 +181,8 @@
     try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
     ent.classList.add("abriendo");
     await espera(1600);
-    ent.classList.add("cuenta");
+    ent.classList.add("cuenta", "desfilando");
+    await espera(1700);
     var num = $("num");
     for (var n = 3; n >= 1; n--) {
       num.textContent = n; num.className = ""; void num.offsetWidth; num.className = "go";
@@ -189,9 +190,11 @@
       confeti(W / 2, H / 2, 14, 7, 6);
       await espera(800);
     }
-    ent.classList.add("cerrar", "feliz", "destello");
+    ent.classList.add("cerrar", "feliz", "destello", "ruge");
+    if (window.DC && DC.rugir) DC.rugir();
+    try { navigator.vibrate && navigator.vibrate([80, 40, 160]); } catch (e) {}
     fuegos(5); confeti(W / 2, H * .6, 160, 2.4, 13);
-    await espera(1500);
+    await espera(2000);
     $("inv").hidden = false;
     document.body.classList.remove("locked");
     window.scrollTo(0, 0);
@@ -368,7 +371,9 @@
     var w = window.open(url, "_blank"); if (!w) location.href = url;
     $("ok").hidden = false;
     var r = this.getBoundingClientRect();
-    if (String(f.get("asiste")).indexOf("Sí") >= 0) { confeti(r.left + r.width / 2, Math.min(r.bottom, H) - 40, 120, 2, 12); fuegos(3); }
+    var si = String(f.get("asiste")).indexOf("Sí") >= 0;
+    if (si) { confeti(r.left + r.width / 2, Math.min(r.bottom, H) - 40, 120, 2, 12); fuegos(3); }
+    document.dispatchEvent(new CustomEvent("dc:confirmado", { detail: { si: si } }));
   };
 
   /* ---------------- Final ---------------- */
@@ -501,4 +506,9 @@
     var txt = "🎓 " + n + ", ¡estás invitado(a) a la Fiesta de Promoción D'COUSS 2026! Abre tu invitación aquí: " + u;
     window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
   };
+
+  // API para extras.js
+  window.DC = window.DC || {};
+  DC.confeti = confeti; DC.fuegos = fuegos; DC.birretes = lanzarBirretes; DC.aviso = aviso;
+  DC.tam = function () { return { W: W, H: H }; }; DC.audio = audio; DC.quieto = quieto; DC.C = C; DC.esc = esc;
 })();

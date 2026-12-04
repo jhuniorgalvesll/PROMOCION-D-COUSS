@@ -27,6 +27,15 @@ window.INVITACION = {
     { rol: "Profesor Tutor", nombre: "Segundo Solís Pozo", foto: "assets/tutor.jpg", fotoCompleta: "assets/tutor-completa.jpg" },
   ],
 
+  // Nuestro camino de 1° a 5° (puedes cambiar los textos)
+  camino: [
+    { anio: "2022", grado: "1° de secundaria", texto: "Empezamos el camino: nuevos compañeros, nuevos sueños." },
+    { anio: "2023", grado: "2° de secundaria", texto: "Nos conocimos de verdad y nacieron las amistades." },
+    { anio: "2024", grado: "3° de secundaria", texto: "Crecimos juntos entre clases, risas y retos." },
+    { anio: "2025", grado: "4° de secundaria", texto: "Soñamos en grande y nos unimos como familia." },
+    { anio: "2026", grado: "5° de secundaria", texto: "¡Lo logramos! Somos la Promoción D'COUSS." },
+  ],
+
   // Mensaje de agradecimiento
   agradecimiento: "Gracias a nuestros padres y maestros por su amor, apoyo y enseñanzas. Hoy culminamos una etapa inolvidable, llevando en el corazón cada recuerdo. ¡Gracias por ser parte de este sueño!",
 

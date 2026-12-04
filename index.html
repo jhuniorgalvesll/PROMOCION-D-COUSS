@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dancing+Script:wght@600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796400639">
-<script src="config.js?v=1796400639"></script>
+<link rel="stylesheet" href="styles.css?v=1796401227">
+<script src="config.js?v=1796401227"></script>
 </head>
 <body class="locked">
 
@@ -61,11 +61,12 @@
 
   <div class="paso paso-cuenta" aria-hidden="true"><span id="num"></span></div>
   <div class="paso paso-feliz" aria-hidden="true">
-    <img class="feliz-logo" src="assets/logo-oro.png" alt="">
+    <div class="ruge-caja"><span class="onda-r"></span><span class="onda-r"></span><span class="onda-r"></span><img class="feliz-logo" src="assets/logo-oro.png" alt=""></div>
     <p class="feliz-1">¡Felicidades!</p>
     <p class="feliz-2">Promoción D'COUSS</p>
   </div>
 
+  <div class="desfile" aria-hidden="true"><svg style="--i:0"><use href="#i-birrete"/></svg><svg style="--i:1"><use href="#i-birrete"/></svg><svg style="--i:2"><use href="#i-birrete"/></svg><svg style="--i:3"><use href="#i-birrete"/></svg><svg style="--i:4"><use href="#i-birrete"/></svg><svg style="--i:5"><use href="#i-birrete"/></svg><svg style="--i:6"><use href="#i-birrete"/></svg></div>
   <div class="telon izq"></div><div class="telon der"></div>
   <div class="flash"></div>
 </section>
@@ -84,6 +85,7 @@
     <button class="logo-hero" id="logoHero" aria-label="Logo de la Promoción D'COUSS: tócalo para celebrar">
       <span class="logo-aro"></span>
       <img src="assets/logo-oro.png" alt="Logo Promoción D'COUSS 2026" width="720" height="750">
+      <span class="ojos-brillo"><span class="ojo izq"></span><span class="ojo der"></span></span>
     </button>
 
     <p class="colegio a" style="--d:3"><span data-f="colegio"></span></p>
@@ -123,6 +125,12 @@
     <div class="puntos" id="puntos"></div>
   </section>
 
+  <!-- NUESTRO CAMINO -->
+  <section class="sec" id="camino">
+    <h2 class="titulo" data-anim="up"><small>De 1° a 5° de secundaria</small>Nuestro camino</h2>
+    <ol class="linea-tiempo camino" id="listaCamino"></ol>
+  </section>
+
   <!-- MÚSICA -->
   <section class="sec sec-musica">
     <div class="player" id="player" data-anim="up">
@@ -141,6 +149,25 @@
 
   <!-- DETALLES -->
   <section class="sec" id="detalles">
+    <div class="borla-escena" id="borlaEscena">
+      <svg viewBox="0 0 200 150" class="borla-svg" aria-hidden="true">
+        <defs><linearGradient id="tela" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a85"/><stop offset="1" stop-color="#0f1738"/></linearGradient></defs>
+        <ellipse cx="100" cy="140" rx="60" ry="6" fill="#000" opacity=".35"/>
+        <path d="M52 66v30c0 14 22 24 48 24s48-10 48-24V66L100 86z" fill="url(#tela)" stroke="#e6c26055"/>
+        <path d="M100 22 188 56 100 90 12 56z" fill="#1a2559" stroke="#e6c260" stroke-width="1.5"/>
+        <path d="M100 22 188 56 100 64 12 56z" fill="#ffffff10"/>
+        <g class="borla" id="borla">
+          <path d="M100 56 Q140 58 172 64 L172 104" fill="none" stroke="#e6c260" stroke-width="2.5"/>
+          <circle cx="172" cy="104" r="4" fill="#fff3c4"/>
+          <path d="M166 106h12l3 24h-18z" fill="url(#oro)"/>
+          <path d="M168 110v18M172 110v19M176 110v18" stroke="#b8862b" stroke-width="1"/>
+        </g>
+        <circle cx="100" cy="56" r="5" fill="#e6c260"/>
+      </svg>
+      <p class="borla-txt" id="borlaTxt">Pasa la borla al otro lado…</p>
+      <button class="btn linea" id="moverBorla">🎓 Mover la borla</button>
+    </div>
+
     <h2 class="titulo" data-anim="up"><small>Guarda la fecha</small>Día &amp; Hora</h2>
     <div class="fecha-card" data-anim="flip">
       <svg class="fc-ico"><use href="#i-cal"/></svg>
@@ -260,6 +287,19 @@
     </form>
   </section>
 
+  <!-- FOTO CON MARCO -->
+  <section class="sec" id="marco">
+    <h2 class="titulo" data-anim="up"><small>Para tus estados</small>Tu foto D'COUSS</h2>
+    <p class="marco-txt" data-anim="up">Sube una foto y te la devolvemos con el marco oficial de la promoción, lista para compartir.</p>
+    <div class="marco-prev" data-anim="zoom"><canvas id="marcoCanvas" width="1080" height="1350"></canvas></div>
+    <div class="acciones" data-anim="up">
+      <label class="btn oro" for="marcoFile">📷 Subir mi foto</label>
+      <input type="file" id="marcoFile" accept="image/*" hidden>
+      <button class="btn linea" id="marcoBajar" disabled>⬇️ Descargar</button>
+      <button class="btn linea" id="marcoCompartir" disabled>📤 Compartir</button>
+    </div>
+  </section>
+
   <!-- LANZA TU BIRRETE -->
   <section class="sec" id="lanzar">
     <h2 class="titulo" data-anim="up"><small>¡A celebrar!</small>Lanza tu birrete</h2>
@@ -272,7 +312,9 @@
   </section>
 
   <!-- FINAL -->
-  <section class="sec final">
+  <section class="sec final" id="final">
+    <div class="disco-cuerda" aria-hidden="true"><span class="bola"></span></div>
+    <div class="reflejos" aria-hidden="true"></div>
     <p class="te-esperamos" data-anim="zoom">¡Te esperamos!</p>
     <img class="logo-final" data-anim="zoom" src="assets/logo-plata.png" alt="" width="720" height="750">
     <p class="firma" data-anim="up">Promoción D'COUSS · <span data-f="anio"></span></p>
@@ -290,6 +332,18 @@
   <a href="#ubicacion"><svg><use href="#i-pin"/></svg><span>Lugar</span></a>
   <button id="bCompartir"><svg><use href="#i-compartir"/></svg><span>Compartir</span></button>
 </nav>
+
+<!-- Luces de fiesta al ritmo de la música -->
+<div class="luces" id="luces" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<div class="huellas" id="huellas" aria-hidden="true"></div>
+
+<!-- Brindis + diploma volando al confirmar -->
+<div class="brindis" id="brindis" hidden aria-hidden="true">
+  <svg class="copa izq" viewBox="0 0 60 120"><path d="M10 6h40l-4 40c-2 14-10 20-16 20s-14-6-16-20z" fill="#ffffff22" stroke="#fff3c4" stroke-width="2.5"/><path d="M13 26h34l-3 20c-2 11-8 15-14 15s-12-4-14-15z" fill="url(#oro)" opacity=".9"/><path d="M30 66v38M16 110h28" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/></svg>
+  <svg class="copa der" viewBox="0 0 60 120"><path d="M10 6h40l-4 40c-2 14-10 20-16 20s-14-6-16-20z" fill="#ffffff22" stroke="#fff3c4" stroke-width="2.5"/><path d="M13 26h34l-3 20c-2 11-8 15-14 15s-12-4-14-15z" fill="url(#oro)" opacity=".9"/><path d="M30 66v38M16 110h28" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/></svg>
+  <p class="brindis-txt">¡Salud! 🥂</p>
+  <div class="rollo"><span></span></div>
+</div>
 
 <!-- Barra de progreso con birrete -->
 <div class="progreso" aria-hidden="true"><span id="progBar"></span><svg id="progCap" viewBox="0 0 64 44"><use href="#i-birrete"/></svg></div>
@@ -313,6 +367,7 @@
 <div class="visor" id="visor" hidden><button aria-label="Cerrar" id="cerrarVisor">✕</button><div id="visorCont"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="app.js?v=1796400639"></script>
+<script src="app.js?v=1796401227"></script>
+<script src="extras.js?v=1796401227"></script>
 </body>
 </html>
