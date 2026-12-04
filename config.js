@@ -24,7 +24,7 @@ window.INVITACION = {
   // Padrinos y tutor
   padrinos: [
     { rol: "Padrino", nombre: "Eliseo Paucar Pizarro" },
-    { rol: "Tutor", nombre: "Segundo Solís Pozo" },
+    { rol: "Profesor Tutor", nombre: "Segundo Soliz Pozo", foto: "assets/tutor.jpg", fotoCompleta: "assets/tutor-completa.jpg" },
   ],
 
   // Mensaje de agradecimiento

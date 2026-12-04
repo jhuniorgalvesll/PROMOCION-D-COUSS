@@ -288,10 +288,19 @@
 
   /* ---------------- Padrinos y agradecimiento ---------------- */
   $("listaPadrinos").innerHTML = (C.padrinos || []).map(function (p, i) {
-    return '<div class="padrino" data-anim="up" style="transition-delay:' + i * .15 + 's"><span class="p-ini">' +
-      esc(p.nombre.split(" ").slice(0, 2).map(function (w) { return w[0]; }).join("")) + '</span><small>' + esc(p.rol) + "</small><p>" + esc(p.nombre) + "</p></div>";
+    var cara = p.foto
+      ? '<button class="p-foto" data-full="' + esc(p.fotoCompleta || p.foto) + '" aria-label="Ver foto de ' + esc(p.nombre) + '"><img src="' + esc(p.foto) + '" alt="' + esc(p.nombre) + '"></button>'
+      : '<span class="p-ini">' + esc(p.nombre.split(" ").slice(0, 2).map(function (w) { return w[0]; }).join("")) + "</span>";
+    return '<div class="padrino' + (p.foto ? " con-foto" : "") + '" data-anim="up" style="transition-delay:' + i * .15 + 's">' + cara +
+      "<small>" + esc(p.rol) + "</small><p>" + esc(p.nombre) + "</p></div>";
   }).join("");
   if (!(C.padrinos && C.padrinos.length)) $("padrinos").hidden = true;
+  $("listaPadrinos").addEventListener("click", function (e) {
+    var b = e.target.closest(".p-foto"); if (!b) return;
+    $("visorCont").innerHTML = '<figure class="foto"><img class="real" src="' + esc(b.getAttribute("data-full")) + '" alt=""><figcaption>' +
+      esc(b.parentNode.querySelector("p").textContent) + "</figcaption></figure>";
+    $("visor").hidden = false;
+  });
   $("citaTxt").innerHTML = String(C.agradecimiento || "").split(" ").map(function (w, i) {
     return '<span style="transition-delay:' + (i * .06).toFixed(2) + 's">' + esc(w) + "</span>";
   }).join(" ");
