@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dancing+Script:wght@600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796399680">
-<script src="config.js?v=1796399680"></script>
+<link rel="stylesheet" href="styles.css?v=1796400075">
+<script src="config.js?v=1796400075"></script>
 </head>
 <body class="locked">
 
@@ -99,6 +99,19 @@
     <a href="#detalles" class="bajar a" style="--d:6">Ver detalles<span></span></a>
   </section>
 
+  <div class="cinta " aria-hidden="true"><div class="cinta-pista"><span>¡FELICIDADES PROMOCIÓN D'COUSS 2026! ✦ DIFERENTES CAMINOS, UN SOLO SUEÑO ✦ GRADUADOS CON ESTILO ✦ </span><span>¡FELICIDADES PROMOCIÓN D'COUSS 2026! ✦ DIFERENTES CAMINOS, UN SOLO SUEÑO ✦ GRADUADOS CON ESTILO ✦ </span></div></div>
+
+  <!-- NÚMEROS -->
+  <section class="sec numeros-sec">
+    <h2 class="titulo" data-anim="up"><small>Nuestra historia</small>En números</h2>
+    <div class="numeros">
+      <div class="num" data-anim="up"><b data-cuenta="5">0</b><span>años juntos</span></div>
+      <div class="num" data-anim="up"><b data-cuenta="1">0</b><span>solo sueño</span></div>
+      <div class="num" data-anim="up"><b data-cuenta="2026">0</b><span>nuestro año</span></div>
+      <div class="num" data-anim="up"><b class="inf">∞</b><span>recuerdos</span></div>
+    </div>
+  </section>
+
   <!-- GALERÍA -->
   <section class="sec" id="galeria">
     <h2 class="titulo" data-anim="up"><small>Nuestros recuerdos</small>Galería</h2>
@@ -174,6 +187,40 @@
     </div>
   </section>
 
+  <!-- DIPLOMA -->
+  <section class="sec" id="diploma">
+    <h2 class="titulo" data-anim="up"><small>Con todo cariño</small>Tu diploma de honor</h2>
+    <div class="pergamino" id="pergamino">
+      <span class="rodillo arriba"></span>
+      <div class="papel">
+        <svg class="laurel" viewBox="0 0 200 90" aria-hidden="true">
+          <g fill="none" stroke="#b8862b" stroke-width="2.2" stroke-linecap="round">
+            <path class="rama" d="M100 84 C60 80 28 58 18 16"/><path class="rama" d="M100 84 C140 80 172 58 182 16"/>
+          </g>
+          <g fill="#c99a3a" class="hojas">
+            <ellipse cx="24" cy="30" rx="4" ry="9" transform="rotate(-30 24 30)"/><ellipse cx="32" cy="46" rx="4" ry="9" transform="rotate(-45 32 46)"/>
+            <ellipse cx="46" cy="60" rx="4" ry="9" transform="rotate(-60 46 60)"/><ellipse cx="62" cy="72" rx="4" ry="9" transform="rotate(-72 62 72)"/>
+            <ellipse cx="176" cy="30" rx="4" ry="9" transform="rotate(30 176 30)"/><ellipse cx="168" cy="46" rx="4" ry="9" transform="rotate(45 168 46)"/>
+            <ellipse cx="154" cy="60" rx="4" ry="9" transform="rotate(60 154 60)"/><ellipse cx="138" cy="72" rx="4" ry="9" transform="rotate(72 138 72)"/>
+          </g>
+          <use href="#i-birrete" x="78" y="22" width="44" height="30" fill="#1a2559" color="#b8862b"/>
+        </svg>
+        <p class="d-tit">Diploma de Honor</p>
+        <p class="d-txt">La Promoción D'COUSS 2026 otorga el presente reconocimiento a:</p>
+        <p class="d-nombre" id="dNombre">Nuestro querido invitado</p>
+        <p class="d-txt">por ser parte de nuestro camino y acompañarnos a cumplir este sueño. Te invitamos a celebrarlo en nuestra <b>Fiesta de Promoción</b>.</p>
+        <div class="firmas">
+          <div><span class="firma-trazo"></span><b id="fPadrino"></b><small>Padrino</small></div>
+          <div><span class="firma-trazo"></span><b id="fTutor"></b><small>Profesor Tutor</small></div>
+        </div>
+        <span class="sello-cera" aria-hidden="true">D'C<small>2026</small></span>
+      </div>
+      <span class="rodillo abajo"></span>
+    </div>
+  </section>
+
+  <div class="cinta inversa" aria-hidden="true"><div class="cinta-pista"><span>¡FELICIDADES PROMOCIÓN D'COUSS 2026! ✦ DIFERENTES CAMINOS, UN SOLO SUEÑO ✦ GRADUADOS CON ESTILO ✦ </span><span>¡FELICIDADES PROMOCIÓN D'COUSS 2026! ✦ DIFERENTES CAMINOS, UN SOLO SUEÑO ✦ GRADUADOS CON ESTILO ✦ </span></div></div>
+
   <!-- VESTIMENTA -->
   <section class="sec" id="vestimenta">
     <h2 class="titulo" data-anim="up"><small>Código de vestimenta</small>Dress Code</h2>
@@ -213,6 +260,17 @@
     </form>
   </section>
 
+  <!-- LANZA TU BIRRETE -->
+  <section class="sec" id="lanzar">
+    <h2 class="titulo" data-anim="up"><small>¡A celebrar!</small>Lanza tu birrete</h2>
+    <p class="lanzar-txt" data-anim="up">Toca el botón (o desliza hacia arriba) y lanza tu birrete al aire como un graduado 🎓</p>
+    <button class="btn-birrete" id="btnBirrete" data-anim="zoom" aria-label="Lanzar birrete">
+      <svg viewBox="0 0 64 44"><use href="#i-birrete"/></svg>
+    </button>
+    <p class="lanzados" data-anim="up">Birretes lanzados: <b id="lanzados">0</b></p>
+    <p class="logro" id="logro"></p>
+  </section>
+
   <!-- FINAL -->
   <section class="sec final">
     <p class="te-esperamos" data-anim="zoom">¡Te esperamos!</p>
@@ -220,6 +278,7 @@
     <p class="firma" data-anim="up">Promoción D'COUSS · <span data-f="anio"></span></p>
     <button class="btn fuegos" id="fuegos" data-anim="up"><svg><use href="#i-chispa"/></svg>¡Lanzar fuegos artificiales!</button>
     <a href="#inicio" class="volver">Volver al inicio ↑</a>
+    <button class="crear-link" id="abrirCrear">✉️ Crear invitación con el nombre del invitado</button>
   </section>
 </main>
 
@@ -232,10 +291,28 @@
   <button id="bCompartir"><svg><use href="#i-compartir"/></svg><span>Compartir</span></button>
 </nav>
 
+<!-- Barra de progreso con birrete -->
+<div class="progreso" aria-hidden="true"><span id="progBar"></span><svg id="progCap" viewBox="0 0 64 44"><use href="#i-birrete"/></svg></div>
+
+<!-- Crear invitación personalizada -->
+<div class="visor crear" id="crear" hidden>
+  <div class="crear-caja" role="dialog" aria-modal="true" aria-labelledby="crearTit">
+    <button class="cerrar-x" id="cerrarCrear" aria-label="Cerrar">✕</button>
+    <p class="crear-tit" id="crearTit">Invitación personalizada</p>
+    <p class="crear-sub">Escribe el nombre del invitado. Al abrir el enlace verá su nombre en la entrada y en su diploma.</p>
+    <input id="crearNombre" placeholder="Ej: Familia Quispe, Tía Rosa…" maxlength="60">
+    <div class="crear-link-box" id="crearLink">Escribe un nombre…</div>
+    <div class="acciones">
+      <button class="btn oro" id="crearWa">Enviar por WhatsApp</button>
+      <button class="btn linea" id="crearCopiar">Copiar enlace</button>
+    </div>
+  </div>
+</div>
+
 <!-- Visor de fotos -->
 <div class="visor" id="visor" hidden><button aria-label="Cerrar" id="cerrarVisor">✕</button><div id="visorCont"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="app.js?v=1796399680"></script>
+<script src="app.js?v=1796400075"></script>
 </body>
 </html>

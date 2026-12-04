@@ -15,10 +15,19 @@
 
   function enLetras(el, clase) {
     var i = 0;
-    el.innerHTML = el.textContent.split("").map(function (c) {
-      if (c === " ") return " ";
-      return '<span class="' + clase + '" style="--i:' + (i++) + '">' + esc(c) + "</span>";
-    }).join("");
+    el.innerHTML = el.textContent.split(" ").map(function (pal) {
+      return '<span class="pal">' + pal.split("").map(function (c) {
+        return '<span class="' + clase + '" style="--i:' + (i++) + '">' + esc(c) + "</span>";
+      }).join("") + "</span>";
+    }).join(" ");
+  }
+  // Invitación personalizada: ?para=Nombre
+  var para = "";
+  try { para = (new URLSearchParams(location.search).get("para") || "").trim().slice(0, 60); } catch (e) {}
+  if (para) {
+    document.querySelector(".etiqueta").textContent = para + ", tienes una invitación especial";
+    $("dNombre").textContent = para;
+    document.title = para + " · Invitación D'COUSS 2026";
   }
   enLetras(document.querySelector(".etiqueta"), "ch");
 
@@ -121,6 +130,7 @@
       // confeti y birretes
       p.vy += p.t === "birrete" ? .28 : .2; p.vx *= .99; if (p.t === "conf") p.vy *= .985;
       p.x += p.vx + (p.t === "conf" ? Math.sin(p.rot) * .7 : 0); p.y += p.vy; p.rot += p.vr;
+      if (p.explota && p.vy > 0) { piezas.splice(i, 1); confeti(p.x, p.y, 36, 6.3, 5); continue; }
       if (p.y > H + 60) { piezas.splice(i, 1); continue; }
       xF.save(); xF.translate(p.x, p.y); xF.rotate(p.rot);
       if (p.t === "birrete") dibBirrete(xF, p.s);
@@ -377,7 +387,7 @@
         if (en.target.closest("#ubicacion")) cargarMapa();
       });
     }, { threshold: .15, rootMargin: "0px 0px -40px 0px" });
-    document.querySelectorAll("[data-anim], .hito, .cita").forEach(function (el) { io.observe(el); });
+    document.querySelectorAll("[data-anim], .hito, .cita, .pergamino, .numeros").forEach(function (el) { io.observe(el); });
   }
   var lt = $("programa"), rayos = document.querySelector(".rayos"), sello = $("logoHero"), pend = false;
   window.addEventListener("scroll", function () {
@@ -400,4 +410,95 @@
     });
     el.addEventListener("pointerleave", function () { el.style.transform = ""; });
   });
+
+  /* ================= EXTRAS DE GRADUACIÓN ================= */
+
+  // Firmas del diploma
+  (C.padrinos || []).forEach(function (p) {
+    if (/padrino/i.test(p.rol)) $("fPadrino").textContent = p.nombre;
+    if (/tutor/i.test(p.rol)) $("fTutor").textContent = p.nombre;
+  });
+
+  // Pergamino: al aparecer, se desenrolla y luego cae el sello
+  var perg = $("pergamino");
+  new MutationObserver(function () {
+    if (!perg.classList.contains("visible") || perg._hecho) return;
+    perg._hecho = true;
+    setTimeout(function () {
+      perg.classList.add("sellado");
+      try { navigator.vibrate && navigator.vibrate(50); } catch (e) {}
+      var r = perg.querySelector(".sello-cera").getBoundingClientRect();
+      confeti(r.left + r.width / 2, r.top + r.height / 2, 40, 6.3, 6);
+    }, quieto ? 0 : 2300);
+  }).observe(perg, { attributes: true, attributeFilter: ["class"] });
+
+  // Contadores que suben
+  var nums = document.querySelector(".numeros");
+  new MutationObserver(function () {
+    if (!nums.classList.contains("visible") || nums._hecho) return;
+    nums._hecho = true;
+    nums.querySelectorAll("[data-cuenta]").forEach(function (b, i) {
+      var fin = +b.getAttribute("data-cuenta"), t0 = null, dur = quieto ? 1 : 1800 + i * 200;
+      function paso(t) {
+        if (!t0) t0 = t;
+        var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+        b.textContent = Math.round(fin * e);
+        if (k < 1) requestAnimationFrame(paso); else b.classList.add("listo");
+      }
+      requestAnimationFrame(paso);
+    });
+  }).observe(nums, { attributes: true, attributeFilter: ["class"] });
+
+  // Lanza tu birrete
+  var lanzados = 0;
+  try { lanzados = +localStorage.getItem("dcouss-birretes") || 0; } catch (e) {}
+  $("lanzados").textContent = lanzados;
+  var logros = { 1: "¡Primer birrete al aire! 🎓", 10: "¡10 birretes! Eres el alma de la fiesta 🎉", 25: "¡25! Graduado con honores 🏅", 50: "¡50 birretes! Leyenda D'COUSS 🐆" };
+  function lanzarUno() {
+    var b = $("btnBirrete").getBoundingClientRect();
+    piezas.push({ t: "birrete", x: b.left + b.width / 2, y: b.top + b.height / 2, vx: (Math.random() - .5) * 4, vy: -(Math.random() * 4 + 15),
+      rot: 0, vr: (Math.random() - .5) * .4, s: 30, explota: true });
+    lanzados++; $("lanzados").textContent = lanzados;
+    try { localStorage.setItem("dcouss-birretes", lanzados); } catch (e) {}
+    var btn = $("btnBirrete"); btn.classList.remove("pum"); void btn.offsetWidth; btn.classList.add("pum");
+    if (logros[lanzados]) { var l = $("logro"); l.textContent = logros[lanzados]; l.classList.remove("on"); void l.offsetWidth; l.classList.add("on"); fuegos(2); }
+    try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
+  }
+  $("btnBirrete").onclick = lanzarUno;
+  var y0 = null;
+  $("lanzar").addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; }, { passive: true });
+  $("lanzar").addEventListener("touchend", function (e) { if (y0 !== null && y0 - e.changedTouches[0].clientY > 60) lanzarUno(); y0 = null; }, { passive: true });
+
+  // Barra de progreso con birrete
+  var pb = $("progBar"), pc = $("progCap"), pPend = false;
+  window.addEventListener("scroll", function () {
+    if (pPend) return; pPend = true;
+    requestAnimationFrame(function () {
+      pPend = false;
+      var max = document.documentElement.scrollHeight - innerHeight, k = max > 0 ? Math.min(1, scrollY / max) : 0;
+      pb.style.width = k * 100 + "%";
+      pc.style.left = "calc(" + k * 100 + "% - " + k * 26 + "px)";
+      pc.style.rotate = (k * 720) + "deg";
+      if (k > .995 && !pc._fin) { pc._fin = true; fuegos(3); }
+      if (k < .9) pc._fin = false;
+    });
+  }, { passive: true });
+
+  // Crear invitación personalizada
+  var base = location.origin + location.pathname;
+  function enlaceCrear() { var n = $("crearNombre").value.trim(); return n ? base + "?para=" + encodeURIComponent(n) : ""; }
+  $("abrirCrear").onclick = function () { $("crear").hidden = false; setTimeout(function () { $("crearNombre").focus(); }, 50); };
+  $("cerrarCrear").onclick = function () { $("crear").hidden = true; };
+  $("crear").addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });
+  $("crearNombre").addEventListener("input", function () { $("crearLink").textContent = enlaceCrear() || "Escribe un nombre…"; });
+  $("crearCopiar").onclick = function () {
+    var u = enlaceCrear(); if (!u) return aviso("Escribe primero el nombre del invitado");
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { aviso("✅ Enlace copiado"); })
+      .catch(function () { aviso("Mantén presionado el enlace para copiarlo"); });
+  };
+  $("crearWa").onclick = function () {
+    var u = enlaceCrear(), n = $("crearNombre").value.trim(); if (!u) return aviso("Escribe primero el nombre del invitado");
+    var txt = "🎓 " + n + ", ¡estás invitado(a) a la Fiesta de Promoción D'COUSS 2026! Abre tu invitación aquí: " + u;
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+  };
 })();
